@@ -252,6 +252,87 @@ body {
   margin-top: 1.5rem;
 }
 
+/* ===== LEGIBILIDAD: espacio, jerarquía y ayudas plegables ===== */
+.card-seccion .form-text,
+.card-seccion .small.text-muted { line-height: 1.55; }
+.card-seccion h5 { margin-top: .25rem; margin-bottom: .75rem; }
+.card-seccion h6 { font-weight: 600; margin-top: .25rem; margin-bottom: .6rem; }
+.card-seccion .table { margin-bottom: .75rem; }
+.card-seccion hr { margin: 1.75rem 0; }
+
+/* Encabezado de sección numerada: número + título + una línea de resumen + acciones */
+.seccion-encabezado { display: flex; align-items: flex-start; gap: .85rem; margin-bottom: 1.1rem; }
+.seccion-encabezado .seccion-num {
+  flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--primary); color: #fff; font-weight: 700; font-size: .95rem;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: .1rem;
+}
+.seccion-encabezado .seccion-textos { flex: 1 1 auto; min-width: 0; }
+.seccion-encabezado h5 { margin: 0 0 .2rem; color: var(--primary); font-weight: 700; }
+.seccion-encabezado .seccion-lead { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.5; max-width: 85ch; }
+.seccion-encabezado .seccion-acciones { flex: 0 0 auto; }
+
+/* Bloque dentro de una sección (p. ej. "Norma", "Sueldos", "Dotación") */
+.sub-bloque { margin-top: 1.6rem; }
+.sub-bloque:first-child { margin-top: 0; }
+.sub-bloque-titulo { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: .55rem; padding-bottom: .3rem; border-bottom: 1px solid var(--border); }
+
+/* Pasos numerados pequeños (bloques dentro de una columna) */
+.paso-titulo { display: flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--primary); font-size: 1rem; margin: .25rem 0 .5rem; }
+.paso-titulo .paso-num { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--primary); color: #fff; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+
+/* Espacio entre bloques en todos los módulos */
+.modulo-container .card-seccion > h5:not(:first-child),
+.modulo-container .card-seccion > h6:not(:first-child) { margin-top: 1.75rem; }
+.modulo-container .form-label { margin-bottom: .3rem; }
+.modulo-container hr { margin: 1.5rem 0; opacity: .15; }
+
+/* Explicaciones largas plegadas automáticamente: se ve la primera frase y "Ver más" */
+details.ayuda-auto { margin: .2rem 0 .6rem; }
+details.ayuda-detalle.ayuda-auto > summary { color: var(--text-muted); font-weight: 400; display: block; line-height: 1.5; }
+details.ayuda-detalle.ayuda-auto > summary::after { content: none; }
+details.ayuda-auto > summary .ayuda-mas { color: var(--primary); font-weight: 500; white-space: nowrap; }
+details.ayuda-auto > summary .ayuda-mas::after { content: ' ▾'; font-size: .8em; }
+details.ayuda-auto[open] > summary .ayuda-lead { display: none; }
+details.ayuda-auto[open] > summary .ayuda-mas::before { content: 'Ver menos'; }
+details.ayuda-auto[open] > summary .ayuda-mas .txt { display: none; }
+details.ayuda-auto[open] > summary .ayuda-mas::after { content: ' ▴'; }
+details.ayuda-detalle.ayuda-auto > .ayuda-cuerpo { margin-top: .35rem; }
+details.ayuda-auto > .ayuda-cuerpo > * { margin: 0 !important; }
+
+/* Tablas por categoría (equipamiento, programa arquitectónico): cada una con aire y título marcado */
+.planilla-equipamiento #tabla-equipamiento h6,
+#resultado-programa-arq h6 { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid var(--border); color: var(--primary); font-size: 1rem; }
+.planilla-equipamiento #tabla-equipamiento h6:first-child,
+#resultado-programa-arq h6:first-child { margin-top: .25rem; padding-top: 0; border-top: 0; }
+
+/* Desplegables simples (<details>) con el mismo aspecto que las ayudas */
+.modulo-container details:not(.ayuda-detalle) > summary { color: var(--primary); cursor: pointer; font-size: .88rem; font-weight: 500; margin: .4rem 0; }
+
+/* h5 internos de una tarjeta ya numerada se ven como subtítulo */
+.seccion-con-subtitulos h5:not(.seccion-encabezado h5) { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: .55rem !important; padding-bottom: .3rem; border-bottom: 1px solid var(--border); }
+
+/* Datos de contexto compactos (chips) en vez de una frase larga */
+.datos-contexto { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: .25rem 0 0; }
+.datos-contexto .dato { background: var(--light-bg); border: 1px solid var(--border); border-radius: 999px; padding: .15rem .65rem; font-size: .82rem; color: var(--text-dark); white-space: nowrap; }
+.datos-contexto .dato b { font-weight: 600; }
+
+/* Explicaciones largas: plegadas, se abren solo si se necesitan */
+details.ayuda-detalle { margin: .6rem 0 .25rem; font-size: .88rem; color: var(--text-muted); }
+details.ayuda-detalle > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: .35rem;
+  color: var(--primary); font-weight: 500; user-select: none;
+}
+details.ayuda-detalle > summary::-webkit-details-marker { display: none; }
+details.ayuda-detalle > summary::after { content: '▾'; font-size: .8em; transition: transform .15s; }
+details.ayuda-detalle[open] > summary::after { transform: rotate(180deg); }
+details.ayuda-detalle > .ayuda-cuerpo {
+  margin-top: .5rem; padding: .75rem 1rem; background: var(--light-bg);
+  border-left: 3px solid var(--secondary); border-radius: 0 6px 6px 0; line-height: 1.6; max-width: 95ch;
+}
+details.ayuda-detalle > .ayuda-cuerpo p { margin-bottom: .5rem; }
+details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
+
 /* ===== SEMÁFORO / BADGES ===== */
 .badge-semaforo { font-size: 0.85rem; padding: 0.4rem 0.7rem; }
 
@@ -287,6 +368,40 @@ body {
   #vista-impresion-epi img { max-width: 300px; max-height: 220px; margin: 6px; border: 1px solid #ccc; }
   #vista-impresion-epi p { text-align: justify; line-height: 1.5; }
 }
+
+/* ---- Módulo 7b: Análisis de riesgo del presupuesto (Montecarlo) ---- */
+#contenido-riesgo-mc .mc-sub { color: var(--text-muted); font-size: .88rem; margin-bottom: .5rem; }
+#contenido-riesgo-mc table.mc-tabla th { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); white-space: nowrap; background: var(--light-bg); }
+#contenido-riesgo-mc table.mc-tabla td { vertical-align: middle; }
+#contenido-riesgo-mc .mc-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#contenido-riesgo-mc input.mc-num { min-width: 110px; }
+#contenido-riesgo-mc tr.mc-bad td { background: rgba(220,53,69,.06); }
+#contenido-riesgo-mc .mc-rowmsg { font-size: .75rem; color: var(--danger); }
+#contenido-riesgo-mc .mc-hint { font-size: .72rem; color: var(--text-muted); }
+#contenido-riesgo-mc canvas.mc-shape { display: block; width: 110px; height: 34px; }
+.mc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; }
+.mc-kpi { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--border); border-radius: 6px; padding: .75rem .9rem; }
+.mc-kpi .mc-lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.mc-kpi .mc-val { font-size: 1.45rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mc-kpi .mc-val small { font-size: .8rem; color: var(--text-muted); font-weight: 500; margin-left: 3px; }
+.mc-kpi .mc-note { font-size: .78rem; color: var(--text-muted); }
+.mc-kpi.mc-base { border-top-color: var(--text-muted); }
+.mc-kpi.mc-p80 { border-top-color: #d08700; }
+.mc-kpi.mc-ok { border-top-color: var(--success); }
+.mc-kpi.mc-warn { border-top-color: #d08700; }
+.mc-kpi.mc-danger { border-top-color: var(--danger); }
+.mc-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: .9rem; }
+.mc-chart { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: .9rem; }
+.mc-chart h6 { margin: 0 0 .35rem; font-weight: 600; }
+.mc-chart-box { position: relative; height: 290px; }
+.mc-contrib { display: flex; align-items: center; gap: 6px; min-width: 140px; }
+.mc-contrib .mc-track { flex: 1; height: 8px; background: var(--light-bg); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.mc-contrib .mc-fill { height: 100%; background: var(--primary); }
+.mc-ia { max-width: 80ch; line-height: 1.6; }
+.mc-ia h3 { font-size: 1.05rem; font-weight: 600; margin: 1rem 0 .4rem; color: var(--primary); }
+.mc-ia h3:first-child { margin-top: 0; }
+.mc-ia h4 { font-size: .95rem; font-weight: 600; margin: .7rem 0 .3rem; }
+.mc-ia ul, .mc-ia ol { padding-left: 1.3rem; }
 </style>
 </head>
 <body>
@@ -594,6 +709,7 @@ body {
         <section id="modulo-7" class="modulo-container">
           <div class="modulo-header"><h2>7. Evaluación Económica (VAC/CAE)</h2></div>
           <div class="card-seccion" id="contenido-modulo-7"></div>
+          <div class="card-seccion mt-4" id="contenido-riesgo-mc"></div>
           <div class="barra-navegacion-modulo">
             <button class="btn btn-outline-secondary" onclick="irModuloAnterior()">Anterior</button>
             <button class="btn btn-outline-primary" onclick="compararAlternativas()">Calcular VAC/CAE</button>
@@ -3018,6 +3134,7 @@ function mostrarModulo(num) {
     9: renderModuloResumen
   };
   if (renderers[num]) renderers[num]();
+  if (num === 7) renderRiesgoMontecarlo();
 
   const encabezados = {
     4: esConstruccionNueva() ? '4. Cumplimiento Normativo (No aplica — Construcción)' : '4. Cumplimiento Normativo ICal',
@@ -3116,9 +3233,10 @@ function renderModuloIdentificacion() {
   const p = APP_STATE.proyecto;
   const cont = document.getElementById('contenido-modulo-1');
   cont.innerHTML = `
-    <div class="row g-4">
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(1, 'Datos del establecimiento', 'Identificación, sostenedor y ubicación del jardín o sala cuna.')}
+      <div class="row g-3">
       <div class="col-lg-6">
-        <h5 class="mb-3">Datos Generales</h5>
         <div class="mb-3">
           <label class="form-label" for="id-bip">Código BIP</label>
           <input type="text" class="form-control" id="id-bip" value="${p.bip || ''}">
@@ -3138,6 +3256,8 @@ function renderModuloIdentificacion() {
             ${INSTITUCIONES.map(i => `<option value="${i}" ${p.institucion === i ? 'selected' : ''}>${i}</option>`).join('')}
           </select>
         </div>
+      </div>
+      <div class="col-lg-6">
         <div class="mb-3">
           <label class="form-label" for="id-slep">SLEP (si aplica)</label>
           <input type="text" class="form-control" id="id-slep" value="${p.slep || ''}" placeholder="Ej: SLEP Aconcagua">
@@ -3150,58 +3270,75 @@ function renderModuloIdentificacion() {
           <label class="form-label" for="id-direccion">Dirección</label>
           <input type="text" class="form-control" id="id-direccion" value="${p.establecimiento.direccion || ''}">
         </div>
-        <div class="row">
-          <div class="col-4 mb-3">
+      </div>
+      </div>
+        <div class="row g-3">
+          <div class="col-md-4 mb-1">
             <label class="form-label" for="id-region">Región</label>
             <select class="form-select" id="id-region"><option value="">Seleccione...</option></select>
           </div>
-          <div class="col-4 mb-3">
+          <div class="col-md-4 mb-1">
             <label class="form-label" for="id-provincia">Provincia</label>
             <select class="form-select" id="id-provincia"><option value="">Seleccione...</option></select>
           </div>
-          <div class="col-4 mb-3">
+          <div class="col-md-4 mb-1">
             <label class="form-label" for="id-comuna">Comuna</label>
             <select class="form-select" id="id-comuna"><option value="">Seleccione...</option></select>
           </div>
         </div>
-      </div>
-      <div class="col-lg-6">
-        <h5 class="mb-3">Árbol de Decisión — Tipo de Proceso</h5>
-        <div id="arbol-decision-container" class="border rounded p-3 mb-3"></div>
-        <div class="mb-3">
-          <label class="form-label" for="id-tipo-proceso">Proceso de inversión (override manual)</label>
-          <select class="form-select" id="id-tipo-proceso">
-            <option value="">Seleccione...</option>
-            ${PROCESOS_INVERSION.map(t => `<option value="${t}" ${p.tipo_proceso === t ? 'selected' : ''}>${t}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-    </div>
-    <div class="alert alert-primary mt-2">
-      <strong><i class="bi bi-stars"></i> Nombre del proyecto generado</strong>
-      <input type="text" class="form-control mt-2" id="id-nombre-proyecto" value="${escaparAtributo(p.nombre || '')}">
-      <div class="form-text">Se genera automáticamente como PROCESO + "jardín infantil" + ESTABLECIMIENTO + COMUNA. Puedes editarlo manualmente.</div>
     </div>
 
-    <hr class="my-4">
-    <div class="row g-4">
-      <div class="col-lg-6" id="col-nivel-proporcionalidad"></div>
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(2, 'Tipo de proceso y nombre del proyecto', 'El tipo de proceso define qué módulos aplican (por ejemplo, Conservación o Construcción nueva).')}
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="sub-bloque-titulo">Proceso de inversión</div>
+          <div class="mb-3">
+            <label class="form-label" for="id-tipo-proceso">Proceso de inversión</label>
+            <select class="form-select" id="id-tipo-proceso">
+              <option value="">Seleccione...</option>
+              ${PROCESOS_INVERSION.map(t => `<option value="${t}" ${p.tipo_proceso === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+            <div class="form-text">¿No sabes cuál corresponde? Usa el árbol de decisión de al lado.</div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="sub-bloque-titulo">Árbol de decisión (opcional)</div>
+          <div id="arbol-decision-container" class="border rounded p-3"></div>
+        </div>
+      </div>
+      <div class="sub-bloque">
+        <div class="sub-bloque-titulo">Nombre del proyecto</div>
+        <input type="text" class="form-control" id="id-nombre-proyecto" value="${escaparAtributo(p.nombre || '')}">
+        <div class="form-text">Se genera solo como PROCESO + "jardín infantil" + ESTABLECIMIENTO + COMUNA. Puedes editarlo.</div>
+      </div>
+    </div>
+
+    <div class="card-seccion mb-4 seccion-con-subtitulos">
+      ${htmlEncabezadoSeccion(3, 'Alcance del estudio', 'Nivel de proporcionalidad (según el monto) y etapa de inversión.')}
+      <div class="row g-4">
+        <div class="col-lg-6" id="col-nivel-proporcionalidad"></div>
+        <div class="col-lg-6" id="col-etapa"></div>
+      </div>
+    </div>
+
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(4, 'Datos de certificación', 'Se usan para firmar los certificados y declaraciones descargables (CCOM, Conservación, No Fraccionamiento, Estándares).')}
+      <div class="row g-3">
       <div class="col-lg-6">
-        <h5 class="mb-3">Datos de Certificación</h5>
         <div class="mb-3">
           <label class="form-label" for="id-director-nombre">Nombre del Director/a Ejecutivo/a</label>
           <input type="text" class="form-control" id="id-director-nombre" value="${(p.certificacion && p.certificacion.director_nombre) || ''}">
         </div>
+      </div>
+      <div class="col-lg-6">
         <div class="mb-3">
           <label class="form-label" for="id-director-cargo">Cargo</label>
           <input type="text" class="form-control" id="id-director-cargo" value="${(p.certificacion && p.certificacion.director_cargo) || ''}" placeholder="Ej: Director Ejecutivo del Servicio Local de Educación Pública del Aconcagua">
         </div>
-        <div class="form-text">Estos datos se usan para firmar los certificados y declaraciones descargables (CCOM, Conservación, No Fraccionamiento, Estándares).</div>
+      </div>
       </div>
     </div>
-
-    <hr class="my-4">
-    <div id="col-etapa"></div>
   `;
 
   actualizarSelectRegion();
@@ -3594,7 +3731,7 @@ function renderModuloLocalizacion() {
         </div>
 
         <hr>
-        <h6>Matriculados y Área de Influencia real</h6>
+        <div class="paso-titulo"><span class="paso-num">4</span> Matriculados y área de influencia real</div>
         <div class="small text-muted mb-2">
           Marca en el mapa la ubicación de cada niño/a matriculado (sin nombres ni datos personales, solo el punto).
           Luego dibuja el polígono del área de influencia con la herramienta de dibujo del mapa (arriba a la izquierda,
@@ -3610,13 +3747,13 @@ function renderModuloLocalizacion() {
         <div class="small" id="stat-poligono-matriculados"></div>
       </div>
       <div class="col-lg-4">
-        <h6>Base de Datos JUNJI</h6>
+        <div class="paso-titulo"><span class="paso-num">1</span> Buscar en la Base de Datos JUNJI</div>
         <div class="small text-muted mb-2">Busca el jardín en estudio para autocompletar sus vecinos del área de influencia (isócronas).</div>
         <div id="buscador-jardin-mapa" class="mb-2"></div>
         <div id="jardin-bd-info" class="small mb-3"></div>
 
         <hr>
-        <h5>Geocodificación</h5>
+        <div class="paso-titulo"><span class="paso-num">2</span> Ubicar por dirección (geocodificación)</div>
         <div class="small text-muted mb-2">Ubica el establecimiento en el mapa a partir de su dirección, cuando no lo encontraste en la Base de Datos JUNJI de arriba (o para verificar/corregir su ubicación). Escribe la dirección y presiona "Geocodificar dirección"; el sistema buscará la coordenada en OpenStreetMap y moverá el marcador azul. Si el resultado no es exacto, puedes arrastrar el marcador o hacer clic en el mapa para ajustarlo manualmente.</div>
         <div class="mb-2">
           <label class="form-label" for="mapa-direccion">Dirección</label>
@@ -3625,7 +3762,7 @@ function renderModuloLocalizacion() {
         <button class="btn btn-primary btn-sm mb-3" id="btn-geocodificar"><i class="bi bi-geo"></i> Geocodificar dirección</button>
 
         <hr>
-        <h6>Establecimientos vecinos</h6>
+        <div class="paso-titulo"><span class="paso-num">3</span> Establecimientos vecinos</div>
         <div class="small text-muted mb-2">Los vecinos JUNJI se ubican automáticamente con coordenadas reales al buscar el jardín en estudio. Para jardines <strong>INTEGRA o privados</strong>, búscalos por nombre abajo; si no aparecen, ingresa sus coordenadas manualmente.</div>
         <div id="lista-vecinos" class="small mb-2"></div>
 
@@ -5076,15 +5213,19 @@ function renderModuloICal() {
   const respuestas = p.ical_detallado.respuestas || (p.ical_detallado.respuestas = {});
 
   cont.innerHTML = `
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="mb-0">Planilla de Cumplimiento Normativo (ICal)</h5>
-      <button class="btn btn-outline-secondary btn-sm" id="btn-exportar-ical"><i class="bi bi-printer"></i> Exportar planilla</button>
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(1, 'Planilla de cumplimiento normativo',
+        'Abre cada categoría y marca cada ítem: cumple (✓), parcial (½), no cumple (✕) o no aplica (N/A).',
+        '<button class="btn btn-outline-secondary btn-sm" id="btn-exportar-ical"><i class="bi bi-printer"></i> Exportar planilla</button>')}
+      <div class="accordion" id="acordeon-ical">
+        ${PLANILLA_ICAL.map((cat, idx) => renderCategoriaICal(cat, idx, respuestas)).join('')}
+      </div>
     </div>
-    <div class="accordion" id="acordeon-ical">
-      ${PLANILLA_ICAL.map((cat, idx) => renderCategoriaICal(cat, idx, respuestas)).join('')}
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(2, 'Resultado: ICal e INS', 'Calidad de la infraestructura actual (ICal) y nivel de servicio (INS = ICal × ICov). Presiona "Calcular ICal" para actualizar.')}
+      <div id="resultado-ical"></div>
+      <div id="resultado-ins" class="mt-4"></div>
     </div>
-    <div id="resultado-ical" class="mt-4"></div>
-    <div id="resultado-ins" class="mt-4"></div>
   `;
 
   PLANILLA_ICAL.forEach(cat => {
@@ -5282,7 +5423,11 @@ function renderResultadoICalResumen(resultado) {
   const cont = document.getElementById('resultado-ical');
   if (!cont) return;
   cont.innerHTML = `
-    <h6>Resumen por categoría</h6>
+    <div class="fs-5 mb-2">
+      <strong>ICal:</strong> ${renderSemaforo(resultado.ICal)}
+      <span class="text-muted small ms-2">(${resultado.puntaje_obtenido} / ${resultado.puntaje_maximo} pts ponderados, ${resultado.items_na} ítems N/A)</span>
+    </div>
+    ${htmlAyuda(`Ver resumen por categoría (${resultado.resumen_por_categoria.length} categorías)`, `
     ${resultado.resumen_por_categoria.map(c => `
       <div class="mb-2">
         <div class="d-flex justify-content-between small">
@@ -5293,11 +5438,7 @@ function renderResultadoICalResumen(resultado) {
           <div class="progress-bar ${c.pct < 50 ? 'bg-danger' : c.pct < 80 ? 'bg-warning' : 'bg-success'}" style="width:${c.pct}%"></div>
         </div>
       </div>
-    `).join('')}
-    <div class="fs-5 mt-3">
-      <strong>ICal:</strong> ${renderSemaforo(resultado.ICal)}
-      <span class="text-muted small ms-2">(${resultado.puntaje_obtenido} / ${resultado.puntaje_maximo} pts ponderados, ${resultado.items_na} ítems N/A)</span>
-    </div>
+    `).join('')}`)}
     <div class="card-seccion mt-3" style="background:#fff8e6; border-color:#FFB800;">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
@@ -5430,8 +5571,9 @@ function renderModuloProgramaArq() {
 
   const cont = document.getElementById('contenido-modulo-5');
   cont.innerHTML = `
-    <h5 class="mb-3">Configuración del Programa</h5>
-    <div class="row g-3 mb-4">
+    <div class="card-seccion mb-4">
+    ${htmlEncabezadoSeccion(1, 'Configuración del programa', 'Define los cupos proyectados y el número de pisos; con eso se genera la lista de recintos y la superficie.')}
+    <div class="row g-3 mb-3">
       <div class="col-md-3">
         <label class="form-label" for="pa-zona">Zona climática</label>
         <select class="form-select" id="pa-zona">
@@ -5454,8 +5596,12 @@ function renderModuloProgramaArq() {
         </select>
       </div>
     </div>
-    <button class="btn btn-primary btn-sm mb-4" id="btn-generar-programa">Generar programa arquitectónico</button>
-    <div id="resultado-programa-arq"></div>
+    <button class="btn btn-primary btn-sm" id="btn-generar-programa">Generar programa arquitectónico</button>
+    </div>
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(2, 'Programa de recintos y superficie', 'Recintos por área (docente, administrativa y de servicios) y superficie total edificada.')}
+      <div id="resultado-programa-arq"><div class="text-muted small">Presiona "Generar programa arquitectónico" para ver el resultado.</div></div>
+    </div>
   `;
 
   document.getElementById('btn-generar-programa').addEventListener('click', () => {
@@ -5641,16 +5787,16 @@ function renderModuloEquipamiento() {
   }
 
   cont.innerHTML = `
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <h5 class="mb-0">Planilla de Equipos y Equipamiento</h5>
-      <div class="d-flex gap-2 flex-wrap">
+    <div class="card-seccion mb-4 planilla-equipamiento">
+    ${htmlEncabezadoSeccion(1, 'Planilla de equipos y equipamiento', 'Cantidades calculadas desde el Programa Arquitectónico (Módulo 5). Puedes editar cantidades y precios.')}
+      <div class="d-flex gap-2 flex-wrap mb-3">
         <button class="btn btn-outline-secondary btn-sm" id="btn-regenerar-planilla">Regenerar desde Programa</button>
         <button class="btn btn-outline-secondary btn-sm" id="btn-restaurar-precios">Restaurar precios</button>
         <button class="btn btn-outline-primary btn-sm" id="btn-exportar-equip"><i class="bi bi-printer"></i> Exportar tabla</button>
         <button class="btn btn-outline-primary btn-sm" id="btn-exportar-equip-csv"><i class="bi bi-filetype-csv"></i> Exportar CSV</button>
       </div>
-    </div>
     <div id="tabla-equipamiento"></div>
+    </div>
   `;
 
   document.getElementById('btn-regenerar-planilla').addEventListener('click', () => {
@@ -5969,6 +6115,64 @@ function exportarEquipamientoCSV() {
    11. MÓDULO 7 — EVALUACIÓN ECONÓMICA (VAC / CAE)
 ================================================================ */
 
+/* Plegado automático de explicaciones largas en toda la plataforma.
+   Deja visible la primera frase y oculta el resto bajo "Ver más". No toca alertas, tablas,
+   textos con campos o botones dentro, ni elementos con id (suelen actualizarse por código). */
+const LARGO_TEXTO_PLEGABLE = 230;
+const SELECTOR_TEXTO_AYUDA = '.form-text, .small.text-muted, .text-muted.small, p.text-muted, .mc-sub';
+function plegarTextoLargo(el) {
+  if (el.dataset.plegado || el.id) return;
+  if (el.closest('details, table, .alert, .modal, .toast, #vista-impresion-epi, .seccion-encabezado, .datos-contexto, label, button, .list-group')) return;
+  if (el.querySelector('input, select, textarea, button, canvas, table, img')) return;
+  const texto = (el.textContent || '').replace(/\s+/g, ' ').trim();
+  if (texto.length < LARGO_TEXTO_PLEGABLE) return;
+  el.dataset.plegado = '1';
+  const m = texto.match(/^(.{25,170}?[.:;])(\s|$)/);
+  const lead = m ? m[1] : texto.slice(0, 130).replace(/\s+\S*$/, '') + '…';
+  const det = document.createElement('details');
+  det.className = 'ayuda-detalle ayuda-auto';
+  const sum = document.createElement('summary');
+  sum.innerHTML = '<span class="ayuda-lead"></span> <span class="ayuda-mas"><span class="txt">Ver más</span></span>';
+  sum.querySelector('.ayuda-lead').textContent = lead;
+  const cuerpo = document.createElement('div');
+  cuerpo.className = 'ayuda-cuerpo';
+  el.parentNode.insertBefore(det, el);
+  det.appendChild(sum);
+  det.appendChild(cuerpo);
+  cuerpo.appendChild(el);
+}
+function plegarTextosLargos(raiz) {
+  (raiz || document).querySelectorAll(SELECTOR_TEXTO_AYUDA).forEach(plegarTextoLargo);
+}
+(function activarPlegadoAutomatico() {
+  const iniciar = () => {
+    const main = document.getElementById('contenido-principal');
+    if (!main) return;
+    let pendiente = false;
+    const obs = new MutationObserver(() => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => { pendiente = false; plegarTextosLargos(main); });
+    });
+    obs.observe(main, { childList: true, subtree: true });
+    plegarTextosLargos(main);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
+
+/* Helpers de presentación (encabezados de sección y ayudas plegables) */
+function htmlEncabezadoSeccion(num, titulo, lead, acciones = '') {
+  return `<div class="seccion-encabezado">
+      <span class="seccion-num">${num}</span>
+      <div class="seccion-textos"><h5>${titulo}</h5>${lead ? `<p class="seccion-lead">${lead}</p>` : ''}</div>
+      ${acciones ? `<div class="seccion-acciones">${acciones}</div>` : ''}
+    </div>`;
+}
+function htmlAyuda(resumen, cuerpoHtml) {
+  return `<details class="ayuda-detalle"><summary><i class="bi bi-info-circle"></i> ${resumen}</summary><div class="ayuda-cuerpo">${cuerpoHtml}</div></details>`;
+}
+
 function renderModuloEvaluacion() {
   const p = APP_STATE.proyecto;
   if (!p.alternativas) p.alternativas = [];
@@ -6005,21 +6209,28 @@ function renderModuloEvaluacion() {
   cont.innerHTML = `
     <div class="card-seccion mb-4" id="costos-om-card"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="mb-0">Alternativas de Solución</h5>
-      <button class="btn btn-outline-primary btn-sm" id="btn-agregar-alt">+ Agregar alternativa</button>
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(2, 'Dotación de personal', 'Calcula el personal mínimo exigido según los cupos y le asigna un sueldo. El resultado alimenta la fila "Personal" de la sección 1.')}
+      <div id="calc-dotacion-dto181-m7"></div>
     </div>
-    <div id="lista-alternativas"></div>
 
-    <div class="row g-3 align-items-end mt-2 mb-3">
-      <div class="col-md-4">
-        <label class="form-label" for="ris-umbral">Umbral RIS — CAE por cupo máximo ($)</label>
-        <input type="number" class="form-control" id="ris-umbral" value="${p.ris_umbral ?? ''}" placeholder="Ej: 2000000">
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(3, 'Alternativas de solución', 'Define al menos dos alternativas (materialidad, superficie, inversión) para compararlas.',
+        '<button class="btn btn-outline-primary btn-sm" id="btn-agregar-alt">+ Agregar alternativa</button>')}
+      <div id="lista-alternativas"></div>
+    </div>
+
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(4, 'Resultados: VAC y CAE', 'Compara el costo de cada alternativa y verifica que el CAE por cupo no supere el umbral RIS.')}
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-5">
+          <label class="form-label" for="ris-umbral">Umbral RIS — CAE por cupo máximo ($)</label>
+          <input type="number" class="form-control" id="ris-umbral" value="${p.ris_umbral ?? ''}" placeholder="Ej: 2000000">
+        </div>
       </div>
+      <div id="resultado-evaluacion"></div>
+      <div id="resultado-precios-sociales" class="mt-4"></div>
     </div>
-
-    <div id="resultado-evaluacion"></div>
-    <div id="resultado-precios-sociales" class="mt-4"></div>
   `;
 
   renderCostosOM();
@@ -6079,24 +6290,31 @@ function renderCostosOM() {
   const cuposActual = calcularCuposActualesTotal();
 
   cont.innerHTML = `
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <h6 class="mb-0">Costos de Operación y Mantención <span class="text-muted small">(base Certificado CCOM)</span></h6>
-      <button class="btn btn-outline-success btn-sm" id="btn-generar-ccom"><i class="bi bi-file-earmark-word"></i> Generar Certificado CCOM</button>
-    </div>
-    <div class="small text-muted mb-2">Situación Actual vs. Situación con Proyecto. El <strong>incremental</strong> (con proyecto − actual) es el que alimenta el cálculo de VAC/CAE. Personal, Material Didáctico y Gastos Administrativos son iguales para todas las alternativas — dependen de los cupos, no de la materialidad. La Mantención "con proyecto" varía por alternativa (se define más abajo, en cada tarjeta).</div>
+    ${htmlEncabezadoSeccion(1, 'Costos de operación y mantención',
+      'Compara cuánto cuesta operar hoy y cuánto costará con el proyecto. Solo la diferencia (incremental) entra al VAC/CAE.',
+      '<button class="btn btn-outline-success btn-sm" id="btn-generar-ccom"><i class="bi bi-file-earmark-word"></i> Generar Certificado CCOM</button>')}
     ${esNueva ? `<div class="alert alert-info small">Proyecto de <strong>Construcción</strong> (establecimiento nuevo): la situación actual queda bloqueada en 0 — no existe infraestructura, dotación ni gasto que medir. Los montos "con proyecto" se estiman con las referencias teóricas (coeficientes del DS N°315/2010 y $/m², $/cupo de Las Cuncunitas).</div>` : ''}
 
-    <div class="row g-2 align-items-end mb-2">
-      <div class="col-md-4">
-        <label class="form-label small mb-0" for="pa-superficie-actual">Superficie actual del establecimiento (m²)</label>
-        <input type="number" min="0" class="form-control form-control-sm" id="pa-superficie-actual" value="${p.programa_arq.superficie_actual || ''}" placeholder="0 si es infraestructura nueva" ${esNueva ? 'disabled' : ''}>
-        ${esNueva ? `<div class="form-text mb-0">No aplica — proyecto de construcción nueva</div>` : ''}
-      </div>
-      <div class="col-md-8">
-        <div class="form-text mb-0">Sala Cuna+Nivel Medio actuales: ${cuposActual} cupos · Superficie proyectada: ${superficieProyecto || '—'} m² · Cupos proyectados: ${cuposProyecto} — usados para sugerir Material Didáctico (por cupo) y Gastos Administrativos (por m²).</div>
+    <div class="sub-bloque">
+      <div class="sub-bloque-titulo">Superficie y cupos</div>
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="pa-superficie-actual">Superficie actual del establecimiento (m²)</label>
+          <input type="number" min="0" class="form-control form-control-sm" id="pa-superficie-actual" value="${p.programa_arq.superficie_actual || ''}" placeholder="0 si es infraestructura nueva" ${esNueva ? 'disabled' : ''}>
+          ${esNueva ? `<div class="form-text mb-0">No aplica — proyecto de construcción nueva</div>` : ''}
+        </div>
+        <div class="col-md-8">
+          <div class="datos-contexto">
+            <span class="dato">Cupos actuales: <b>${cuposActual}</b></span>
+            <span class="dato">Cupos proyectados: <b>${cuposProyecto}</b></span>
+            <span class="dato">Superficie proyectada: <b>${superficieProyecto || '—'} m²</b></span>
+          </div>
+        </div>
       </div>
     </div>
 
+    <div class="sub-bloque">
+      <div class="sub-bloque-titulo">Costos anuales</div>
     <div class="table-responsive">
       <table class="table table-sm table-bordered align-middle">
         <thead><tr><th>Ítem</th><th>Situación Actual</th><th>Situación con Proyecto</th><th>Incremental</th></tr></thead>
@@ -6125,11 +6343,11 @@ function renderCostosOM() {
         </tbody>
       </table>
     </div>
-    <div class="form-text mb-2">${NOTA_REFERENCIA_GASTOS_OPERACION}</div>
-
-    <hr>
-    <h6 class="mb-2">Calculadora de Dotación Teórica (coeficientes técnicos art. 10 DS N°315/2010 — MINEDUC)</h6>
-    <div id="calc-dotacion-dto181-m7"></div>
+      ${htmlAyuda('Cómo se calcula y de dónde salen los valores sugeridos',
+        `<p>Situación Actual vs. Situación con Proyecto. El <strong>incremental</strong> (con proyecto − actual) es el que alimenta el cálculo de VAC/CAE. Personal, Material Didáctico y Gastos Administrativos son iguales para todas las alternativas — dependen de los cupos, no de la materialidad. La Mantención "con proyecto" varía por alternativa (se define más abajo, en cada tarjeta).</p>
+         <p>Los cupos y la superficie de arriba se usan para sugerir el Material Didáctico (por cupo) y los Gastos Administrativos (por m²).</p>
+         <p>${NOTA_REFERENCIA_GASTOS_OPERACION}</p>`)}
+    </div>
   `;
 
   const inputSuperficieActual = document.getElementById('pa-superficie-actual');
@@ -6262,11 +6480,13 @@ function renderListaAlternativas() {
           <input type="text" class="form-control form-control-sm alt-input" data-id="${alt.id}" data-campo="terreno_fuente" value="${alt.terreno_fuente || ''}" placeholder="Ej: tasación SII, cotización inmobiliaria, oferta comparable en el sector">
         </div>
         <div class="col-md-12">
-          <span class="small text-muted">Costo terreno neto usado en la evaluación: $${((alt.costo_terreno_nuevo || 0) - (alt.beneficio_liberacion_terreno || 0)).toLocaleString('es-CL')} (costo terreno nuevo − beneficio por liberación del terreno actual). Obs. MDS e.I: incorpora el costo del terreno nuevo y el beneficio por liberación del actual, respaldado con antecedentes de mercado.</span>
+          <div class="datos-contexto"><span class="dato">Costo terreno neto usado: <b>$${((alt.costo_terreno_nuevo || 0) - (alt.beneficio_liberacion_terreno || 0)).toLocaleString('es-CL')}</b></span></div>
+          ${htmlAyuda('Cómo se calcula el costo del terreno', `<p>Costo terreno neto = costo terreno nuevo − beneficio por liberación del terreno actual.</p><p>Obs. MDS e.I: incorpora el costo del terreno nuevo y el beneficio por liberación del actual, respaldado con antecedentes de mercado.</p>`)}
         </div>
         ` : `
         <div class="col-md-8">
-          <span class="small text-muted">Costo terreno usado en la evaluación: $0. Obs. MDS e.I: en reposición sobre el mismo terreno se excluye el costo de oportunidad del terreno actual — sigue destinado al jardín en cualquier alternativa, no hay costo diferencial que evaluar.</span>
+          <div class="datos-contexto"><span class="dato">Costo terreno usado: <b>$0</b> (mismo terreno)</span></div>
+          ${htmlAyuda('¿Por qué el terreno vale $0 aquí?', `<p>Obs. MDS e.I: en reposición sobre el mismo terreno se excluye el costo de oportunidad del terreno actual — sigue destinado al jardín en cualquier alternativa, no hay costo diferencial que evaluar.</p>`)}
         </div>
         `}
         <div class="col-md-3">
@@ -6278,10 +6498,8 @@ function renderListaAlternativas() {
           <input type="number" class="form-control form-control-sm alt-input" data-id="${alt.id}" data-campo="mant_corr_proyecto" value="${alt.mant_corr_proyecto || 0}">
         </div>
         <div class="col-md-12">
-          <span class="small text-muted">Sugerido automáticamente según la Subvención Anual de Apoyo al Mantenimiento (≈$${SUBVENCION_MANT_POR_ALUMNO.toLocaleString('es-CL')}/alumno/año × ${calcularMatriculaProyectada()} matriculados proyectados, 1/3 preventiva + 2/3 correctiva) — monto con el que se puede contar de forma permanente, sin modificación ni aumento presupuestario. Editable con la cifra real del CCOM si está disponible. Fuente: Ayuda Mineduc, "Subvenciones Destinadas a los Alumnos" (ayudamineduc.cl/ficha/subvenciones-destinadas-los-alumnos-4).</span>
-        </div>
-        <div class="col-md-12">
-          <span class="small text-muted fst-italic">ℹ️ Referencia técnica de contexto (no es la base de este cálculo): el estándar internacional NRC/APPA recomienda 2%-4% del valor de reposición del edificio para mantención anual — muy por encima de lo que cubre la subvención. ${MANT_FUENTE_NRC_APPA}</span>
+          <div class="form-text mt-0">Valores sugeridos según la Subvención Anual de Apoyo al Mantenimiento. Puedes editarlos.</div>
+          ${htmlAyuda('Cómo se calcula la mantención sugerida', `<p>Sugerido automáticamente según la Subvención Anual de Apoyo al Mantenimiento (≈$${SUBVENCION_MANT_POR_ALUMNO.toLocaleString('es-CL')}/alumno/año × ${calcularMatriculaProyectada()} matriculados proyectados, 1/3 preventiva + 2/3 correctiva) — monto con el que se puede contar de forma permanente, sin modificación ni aumento presupuestario. Editable con la cifra real del CCOM si está disponible. Fuente: Ayuda Mineduc, "Subvenciones Destinadas a los Alumnos" (ayudamineduc.cl/ficha/subvenciones-destinadas-los-alumnos-4).</p><p><em>Referencia técnica de contexto (no es la base de este cálculo): el estándar internacional NRC/APPA recomienda 2%-4% del valor de reposición del edificio para mantención anual — muy por encima de lo que cubre la subvención. ${MANT_FUENTE_NRC_APPA}</em></p>`)}
         </div>
         <div class="col-md-12 text-end">
           <button class="btn btn-sm btn-link text-danger btn-eliminar-alt" data-id="${alt.id}">Eliminar alternativa</button>
@@ -6563,7 +6781,7 @@ function renderResultadosEvaluacion() {
 
     ${p.ris_umbral ? p.alternativas.filter(a => a.cae_por_cupo > p.ris_umbral).map(a => `<div class="alert alert-warning">⚠️ ${a.nombre}: el CAE por cupo ($${Math.round(a.cae_por_cupo).toLocaleString('es-CL')}) supera el umbral RIS ($${Math.round(p.ris_umbral).toLocaleString('es-CL')}).</div>`).join('') : ''}
 
-    <canvas id="chart-comparativo" height="280" class="mb-4"></canvas>
+    <div class="mb-4" style="position:relative;height:320px;max-width:900px"><canvas id="chart-comparativo"></canvas></div>
 
     <h6>Flujos por Alternativa</h6>
     <div class="accordion" id="acordeon-flujos">
@@ -6660,7 +6878,7 @@ function renderGraficoComparativo() {
         { label: 'CAE', data: p.alternativas.map(a => Math.round(a.cae || 0)), backgroundColor: '#FFB800' }
       ]
     },
-    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
   });
 }
 
@@ -8999,6 +9217,524 @@ async function cargarConfigServidor() {
   }
 }
 
+
+/* ================================================================
+   7b. ANÁLISIS DE RIESGO DEL PRESUPUESTO — SIMULACIÓN DE MONTECARLO
+   Se muestra bajo el módulo 7. Datos en APP_STATE.proyecto.riesgo_mc
+   (se guardan con el proyecto). Los resultados se recalculan al abrir.
+================================================================ */
+const MC_DISTS = [['triangular', 'Triangular'], ['pert', 'PERT (Beta)'], ['normal', 'Normal'], ['lognormal', 'Lognormal'], ['uniforme', 'Uniforme'], ['fija', 'Fija']];
+const MC_HINTS = {
+  triangular: 'Mín · moda · máx',
+  pert: 'Mín · moda · máx, más peso al centro',
+  normal: 'Media = más probable; σ = (máx − mín)/6',
+  lognormal: 'Piso · mediana · P95',
+  uniforme: 'Entre mín y máx; moda no se usa',
+  fija: 'Solo el valor más probable'
+};
+const MC_UNIDADES = { 'MM$': { d: 1, pesos: 1e6 }, 'M$': { d: 0, pesos: 1e3 }, '$': { d: 0, pesos: 1 }, 'UF': { d: 0, pesos: null } };
+let MC_R = null, MC_TIMER = null, MC_UID = 1;
+const MC_CHARTS = {};
+
+function mcEjemplo() {
+  return {
+    unidad: 'MM$', presupuesto: 2400, iter: 10000, seed: 20261120, rho: 0.3, contexto: '', analisis: '', analisis_clave: '',
+    partidas: [
+      { nombre: 'Diseños y estudios', dist: 'triangular', min: 80, ml: 95, max: 130 },
+      { nombre: 'Obras preliminares', dist: 'pert', min: 60, ml: 70, max: 95 },
+      { nombre: 'Obra gruesa', dist: 'pert', min: 900, ml: 1000, max: 1250 },
+      { nombre: 'Terminaciones', dist: 'triangular', min: 550, ml: 620, max: 800 },
+      { nombre: 'Instalaciones', dist: 'lognormal', min: 300, ml: 420, max: 560 },
+      { nombre: 'Imprevistos', dist: 'triangular', min: 0, ml: 60, max: 180 }
+    ]
+  };
+}
+function mcEstado() {
+  const p = APP_STATE.proyecto;
+  if (!p.riesgo_mc || !Array.isArray(p.riesgo_mc.partidas) || !p.riesgo_mc.partidas.length) p.riesgo_mc = mcEjemplo();
+  const s = p.riesgo_mc;
+  s.partidas.forEach(x => { if (!x._id) x._id = MC_UID++; });
+  return s;
+}
+
+/* ---------- formato ---------- */
+function mcFmt(v, dec) {
+  if (!isFinite(v)) return '–';
+  const d = dec == null ? MC_UNIDADES[mcEstado().unidad].d : dec;
+  return v.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function mcFmtU(v) { return mcFmt(v) + ' ' + mcEstado().unidad; }
+function mcPct(v, d = 1) { return (v * 100).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%'; }
+function mcEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------- matemática ---------- */
+function mcRng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mcPhi(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)); const d = 0.3989422804014327 * Math.exp(-x * x / 2); const p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - p : p; }
+function mcPhiInv(p) {
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  const pl = 0.02425; let q, r;
+  if (p < pl) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p <= 1 - pl) { q = p - 0.5; r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+  q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+}
+function mcPertInv(a, c, b) {
+  const al = 1 + 4 * (c - a) / (b - a), be = 1 + 4 * (b - c) / (b - a), N = 2048, cdf = new Float64Array(N + 1);
+  for (let i = 0; i < N; i++) { const t = (i + 0.5) / N; cdf[i + 1] = cdf[i] + Math.exp((al - 1) * Math.log(t) + (be - 1) * Math.log(1 - t)); }
+  const tot = cdf[N]; for (let i = 1; i <= N; i++) cdf[i] /= tot;
+  return u => { let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cdf[m] <= u) lo = m; else hi = m; } const span = cdf[hi] - cdf[lo]; const f = span > 0 ? (u - cdf[lo]) / span : 0; return a + ((lo + f) / N) * (b - a); };
+}
+function mcInv(p) {
+  const a = +p.min, c = +p.ml, b = +p.max;
+  switch (p.dist) {
+    case 'fija': return () => c;
+    case 'uniforme': return u => a + u * (b - a);
+    case 'triangular': { const F = (c - a) / (b - a); return u => u < F ? a + Math.sqrt(u * (b - a) * (c - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - c)); }
+    case 'pert': return mcPertInv(a, c, b);
+    case 'normal': { const s = (b - a) / 6; return u => Math.max(0, c + s * mcPhiInv(u)); }
+    case 'lognormal': { const m = c - a, s = Math.log((b - a) / m) / 1.6448536; return u => a + m * Math.exp(s * mcPhiInv(u)); }
+  }
+  return () => c;
+}
+function mcValidar(p) {
+  const errs = []; const a = +p.min, c = +p.ml, b = +p.max;
+  if (p.ml === '' || !isFinite(c)) { errs.push(['ml', 'Ingresa el valor más probable.']); return errs; }
+  if (c < 0) errs.push(['ml', 'Los costos no pueden ser negativos.']);
+  if (p.dist === 'fija') return errs;
+  if (p.min === '' || !isFinite(a)) errs.push(['min', 'Ingresa el mínimo.']);
+  if (p.max === '' || !isFinite(b)) errs.push(['max', 'Ingresa el máximo.']);
+  if (errs.length) return errs;
+  if (a < 0) errs.push(['min', 'El mínimo no puede ser negativo.']);
+  if (!(b > a)) errs.push(['max', 'El máximo debe ser mayor que el mínimo.']);
+  else if (p.dist !== 'uniforme' && (c < a || c > b)) errs.push(['ml', 'El más probable debe estar entre el mínimo y el máximo.']);
+  if (p.dist === 'lognormal' && !errs.length && (!(c > a) || !(b > c))) errs.push(['ml', 'En lognormal: mínimo < más probable < máximo.']);
+  return errs;
+}
+
+/* ---------- vista ---------- */
+function renderRiesgoMontecarlo() {
+  const cont = document.getElementById('contenido-riesgo-mc');
+  if (!cont) return;
+  const s = mcEstado();
+  const alts = (APP_STATE.proyecto.alternativas || []).filter(a => (a.inversion || 0) > 0);
+  const optsU = Object.keys(MC_UNIDADES).map(u => `<option value="${u}"${u === s.unidad ? ' selected' : ''}>${u}</option>`).join('');
+  const optsI = [1000, 5000, 10000, 25000, 50000, 100000].map(n => `<option value="${n}"${n == s.iter ? ' selected' : ''}>${n.toLocaleString('es-CL')}</option>`).join('');
+  cont.classList.add('seccion-con-subtitulos');
+  cont.innerHTML = `
+    ${htmlEncabezadoSeccion(5, 'Análisis de riesgo del presupuesto (Montecarlo)',
+      'Estima la probabilidad de que la inversión se mantenga dentro del presupuesto (P50/P80/P90) y qué partidas pesan más en la incertidumbre. Para cada partida indica un costo mínimo, uno más probable y uno máximo razonable.')}
+
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="mc-unidad">Unidad</label><select id="mc-unidad" class="form-select form-select-sm">${optsU}</select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="mc-presupuesto">Presupuesto disponible</label><input id="mc-presupuesto" type="number" step="any" min="0" class="form-control form-control-sm mc-num" value="${s.presupuesto ?? ''}"></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="mc-iter">Iteraciones</label><select id="mc-iter" class="form-select form-select-sm">${optsI}</select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="mc-seed">Semilla</label><input id="mc-seed" type="number" step="1" class="form-control form-control-sm mc-num" value="${s.seed}"></div>
+      <div class="col-12 col-md-4"><label class="form-label small mb-1" for="mc-rho">Correlación entre partidas: <strong id="mc-rho-out">${(+s.rho).toFixed(2).replace('.', ',')}</strong></label><input id="mc-rho" type="range" min="0" max="0.9" step="0.05" class="form-range" value="${s.rho}"></div>
+    </div>
+    <p class="mc-sub">La correlación representa factores comunes que mueven varias partidas a la vez (precio del acero, mano de obra, plazo). Con 0 las partidas varían de forma independiente y el riesgo total suele quedar subestimado. La misma semilla reproduce los mismos resultados.</p>
+
+    <div class="table-responsive border rounded mb-2">
+      <table class="table table-sm mb-0 mc-tabla" id="mc-partidas">
+        <thead><tr><th>Partida</th><th>Distribución</th><th class="mc-num">Mínimo</th><th class="mc-num">Más probable</th><th class="mc-num">Máximo</th><th>Forma</th><th></th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td colspan="3" class="fw-semibold">Suma (estimación base)</td><td class="mc-num fw-semibold" id="mc-suma"></td><td colspan="3"></td></tr></tfoot>
+      </table>
+    </div>
+    <div id="mc-banner" class="alert alert-danger py-2 d-none"></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <button class="btn btn-outline-primary btn-sm" id="mc-agregar">+ Agregar partida</button>
+      ${alts.length ? `<div class="input-group input-group-sm" style="width:auto">
+        <select id="mc-alt" class="form-select form-select-sm">${alts.map(a => `<option value="${a.id}">${mcEsc(a.nombre)} · $${Math.round(a.inversion).toLocaleString('es-CL')}</option>`).join('')}</select>
+        <button class="btn btn-outline-secondary" id="mc-escalar" title="Escala proporcionalmente mínimos, más probables y máximos para que la estimación base sea igual a la inversión de la alternativa">Ajustar a inversión de la alternativa</button></div>` : ''}
+      <button class="btn btn-link btn-sm" id="mc-ejemplo">Restaurar ejemplo</button>
+      <span class="ms-auto small text-muted" id="mc-status"></span>
+      <button class="btn btn-primary btn-sm" id="mc-simular"><i class="bi bi-play-fill"></i> Simular</button>
+    </div>
+    <details class="small text-muted mb-3"><summary>Cómo se interpreta cada distribución</summary>
+      <ul class="mt-2 mb-0">
+        <li><b>Triangular:</b> mínimo, más probable y máximo tal como se ingresan. Útil con poca información.</li>
+        <li><b>PERT (Beta):</b> mismos tres valores, con más probabilidad cerca del más probable. Estándar en estimación de costos.</li>
+        <li><b>Normal:</b> media = más probable, desviación estándar = (máximo − mínimo)/6, truncada en 0.</li>
+        <li><b>Lognormal:</b> el mínimo es el piso, el más probable es la mediana y el máximo es el percentil 95. Cola larga hacia arriba: adecuada para instalaciones, imprevistos o suelos.</li>
+        <li><b>Uniforme:</b> cualquier valor entre mínimo y máximo es igual de probable.</li>
+        <li><b>Fija:</b> sin incertidumbre.</li>
+      </ul></details>
+
+    <h5 class="mt-3">Resultados</h5>
+    <div class="mc-kpis mb-3" id="mc-kpis"></div>
+    <div class="mc-charts mb-3">
+      <div class="mc-chart"><h6>Distribución del costo total</h6><div class="mc-chart-box"><canvas id="mc-ch-hist"></canvas></div><div class="mc-hint mt-1">Porcentaje de iteraciones por rango de costo. En rojo, las que superan el presupuesto disponible.</div></div>
+      <div class="mc-chart"><h6>Curva S: probabilidad acumulada</h6><div class="mc-chart-box"><canvas id="mc-ch-cdf"></canvas></div><div class="mc-hint mt-1">Probabilidad de que el costo final no supere cada valor.</div></div>
+    </div>
+
+    <h5>Sensibilidad</h5>
+    <div class="mc-charts mb-3">
+      <div class="mc-chart"><h6>Tornado: impacto de cada partida</h6><div class="mc-chart-box" id="mc-tornado-box"><canvas id="mc-ch-tornado"></canvas></div><div class="mc-hint mt-1">Costo total si una sola partida se mueve a su P10 (azul) o P90 (ámbar) y las demás quedan en su valor más probable.</div></div>
+      <div class="mc-chart"><h6>Contribución a la incertidumbre</h6><div class="table-responsive"><table class="table table-sm mb-1 mc-tabla" id="mc-sens"></table></div><div class="mc-hint">Contribución a la varianza calculada con la correlación de rangos (Spearman) entre cada partida y el total, normalizada al 100%.</div></div>
+    </div>
+
+    <h5>Análisis con IA</h5>
+    <label class="form-label small mb-1" for="mc-contexto">Contexto adicional (opcional)</label>
+    <textarea id="mc-contexto" class="form-control form-control-sm mb-2" rows="2" placeholder="Ej.: terreno sin mecánica de suelos, comuna rural, licitación a suma alzada.">${mcEsc(s.contexto || '')}</textarea>
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <button class="btn btn-primary btn-sm" id="mc-ia"><i class="bi bi-stars"></i> Analizar resultados con IA</button>
+      <button class="btn btn-outline-secondary btn-sm" id="mc-a-redaccion" ${s.analisis ? '' : 'disabled'} title="Agrega el análisis al texto de Evaluación Económica del módulo 8">Agregar a la redacción (módulo 8)</button>
+      <button class="btn btn-outline-secondary btn-sm" id="mc-csv"><i class="bi bi-download"></i> Iteraciones (.csv)</button>
+      <button class="btn btn-outline-secondary btn-sm" id="mc-copiar">Copiar resumen</button>
+      <span class="badge text-bg-warning d-none" id="mc-ia-stale">Los datos cambiaron desde el último análisis</span>
+    </div>
+    <div id="mc-ia-out" class="mc-ia border rounded p-3 bg-white">${s.analisis ? mcMd(s.analisis) : '<span class="text-muted small">Presiona "Analizar resultados con IA" para obtener una lectura de los resultados: partidas críticas, contingencia recomendada y medidas de gestión de riesgo.</span>'}</div>
+    <div class="mc-hint mt-1">El análisis es orientativo y se basa solo en los datos ingresados. Revísalo con criterio profesional y la normativa vigente.</div>
+  `;
+  mcRenderFilas();
+  mcEnlazar();
+  mcSimular();
+}
+
+function mcRenderFilas() {
+  const s = mcEstado(), tbody = document.querySelector('#mc-partidas tbody');
+  tbody.innerHTML = '';
+  s.partidas.forEach(p => {
+    const tr = document.createElement('tr'); tr.dataset.id = p._id;
+    const opts = MC_DISTS.map(([v, l]) => `<option value="${v}"${v === p.dist ? ' selected' : ''}>${l}</option>`).join('');
+    tr.innerHTML = `
+      <td><input type="text" class="form-control form-control-sm" style="min-width:150px" data-f="nombre" aria-label="Nombre de la partida" value="${mcEsc(p.nombre)}"><div class="mc-rowmsg d-none"></div></td>
+      <td><select class="form-select form-select-sm" style="min-width:125px" data-f="dist" aria-label="Distribución">${opts}</select><div class="mc-hint"></div></td>
+      <td><input type="number" step="any" class="form-control form-control-sm mc-num" data-f="min" aria-label="Mínimo" value="${p.min}"></td>
+      <td><input type="number" step="any" class="form-control form-control-sm mc-num" data-f="ml" aria-label="Más probable" value="${p.ml}"></td>
+      <td><input type="number" step="any" class="form-control form-control-sm mc-num" data-f="max" aria-label="Máximo" value="${p.max}"></td>
+      <td><canvas class="mc-shape" width="110" height="34" aria-hidden="true"></canvas></td>
+      <td><button type="button" class="btn btn-sm btn-outline-danger" data-del="${p._id}" aria-label="Eliminar partida">×</button></td>`;
+    tbody.appendChild(tr);
+    mcRefrescarFila(tr, p);
+  });
+  mcSuma();
+}
+function mcRefrescarFila(tr, p) {
+  const fija = p.dist === 'fija';
+  tr.querySelector('[data-f="min"]').disabled = fija;
+  tr.querySelector('[data-f="max"]').disabled = fija;
+  tr.querySelector('.mc-hint').textContent = MC_HINTS[p.dist];
+  const errs = mcValidar(p);
+  tr.classList.toggle('mc-bad', errs.length > 0);
+  tr.querySelectorAll('input').forEach(i => i.classList.remove('is-invalid'));
+  errs.forEach(([f]) => { const el = tr.querySelector(`[data-f="${f}"]`); if (el) el.classList.add('is-invalid'); });
+  const msg = tr.querySelector('.mc-rowmsg'); msg.classList.toggle('d-none', !errs.length); msg.textContent = errs.map(e => e[1]).join(' ');
+  mcDibujarForma(tr.querySelector('canvas.mc-shape'), p, !errs.length);
+}
+function mcDibujarForma(cv, p, ok) {
+  const dpr = window.devicePixelRatio || 1, W = 110, H = 34;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (!ok) return;
+  const col = '#0F69B5';
+  g.strokeStyle = '#dee2e6'; g.beginPath(); g.moveTo(0, H - 0.5); g.lineTo(W, H - 0.5); g.stroke();
+  if (p.dist === 'fija') { g.fillStyle = col; g.fillRect(W / 2 - 1.5, 4, 3, H - 5); return; }
+  const inv = mcInv(p), M = 800, vals = new Float64Array(M);
+  for (let i = 0; i < M; i++) vals[i] = inv((i + 0.5) / M);
+  let lo = Math.min(+p.min, vals[0]), hi = vals[M - 1]; if (p.dist !== 'lognormal') hi = Math.max(+p.max, hi); if (hi <= lo) hi = lo + 1;
+  const B = 30, cnt = new Array(B).fill(0);
+  for (const v of vals) { let k = Math.floor((v - lo) / (hi - lo) * B); if (k >= B) k = B - 1; if (k < 0) k = 0; cnt[k]++; }
+  const mx = Math.max(...cnt);
+  g.beginPath(); g.moveTo(0, H - 1);
+  cnt.forEach((c, i) => g.lineTo((i + 0.5) / B * W, H - 1 - (c / mx) * (H - 6)));
+  g.lineTo(W, H - 1); g.closePath(); g.globalAlpha = .22; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+  const x = ((+p.ml) - lo) / (hi - lo) * W;
+  if (p.dist !== 'uniforme' && x >= 0 && x <= W) { g.strokeStyle = '#212529'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 3); g.lineTo(x, H - 1); g.stroke(); }
+}
+function mcSuma() {
+  const s = mcEstado();
+  const t = s.partidas.reduce((a, p) => a + (p.ml !== '' && isFinite(+p.ml) ? +p.ml : 0), 0);
+  const el = document.getElementById('mc-suma'); if (el) el.textContent = mcFmtU(t);
+}
+function mcCambio() { guardarEstadoConDebounce(); clearTimeout(MC_TIMER); MC_TIMER = setTimeout(mcSimular, 350); }
+
+function mcEnlazar() {
+  const s = mcEstado(), $ = id => document.getElementById(id);
+  const tbody = document.querySelector('#mc-partidas tbody');
+  tbody.addEventListener('input', e => {
+    const el = e.target, f = el.dataset.f; if (!f) return;
+    const tr = el.closest('tr'), p = s.partidas.find(x => x._id == tr.dataset.id);
+    p[f] = (f === 'nombre' || f === 'dist') ? el.value : (el.value === '' ? '' : +el.value);
+    mcRefrescarFila(tr, p); mcSuma(); mcCambio();
+  });
+  tbody.addEventListener('click', e => {
+    const btn = e.target.closest('[data-del]'); if (!btn || s.partidas.length <= 1) return;
+    s.partidas = s.partidas.filter(p => p._id != btn.dataset.del); mcRenderFilas(); mcCambio();
+  });
+  $('mc-agregar').addEventListener('click', () => {
+    s.partidas.push({ _id: MC_UID++, nombre: 'Nueva partida', dist: 'triangular', min: 0, ml: 10, max: 20 });
+    mcRenderFilas(); mcCambio();
+    const inp = tbody.lastElementChild.querySelector('input[type=text]'); inp.focus(); inp.select();
+  });
+  $('mc-ejemplo').addEventListener('click', () => { APP_STATE.proyecto.riesgo_mc = mcEjemplo(); guardarEstadoConDebounce(); renderRiesgoMontecarlo(); });
+  const btnEsc = $('mc-escalar');
+  if (btnEsc) btnEsc.addEventListener('click', () => {
+    const alt = (APP_STATE.proyecto.alternativas || []).find(a => a.id === $('mc-alt').value);
+    const u = MC_UNIDADES[s.unidad];
+    if (!alt) return;
+    if (!u.pesos) { mostrarToast('La inversión de las alternativas está en pesos: cambia la unidad a $, M$ o MM$ para usar este ajuste.', 'warning'); return; }
+    const objetivo = alt.inversion / u.pesos;
+    const base = s.partidas.reduce((a, p) => a + (+p.ml || 0), 0);
+    if (!(base > 0)) { mostrarToast('Ingresa valores más probables antes de ajustar.', 'warning'); return; }
+    const k = objetivo / base, f10 = Math.pow(10, u.d), r = v => (v === '' ? '' : Math.round(+v * k * f10) / f10);
+    s.partidas.forEach(p => { p.min = r(p.min); p.ml = r(p.ml); p.max = r(p.max); });
+    mcRenderFilas(); mcCambio();
+    mostrarToast(`Partidas escaladas para sumar ${mcFmtU(objetivo)} (inversión de ${alt.nombre}). Revisa los rangos de cada partida.`, 'success');
+  });
+  $('mc-unidad').addEventListener('change', e => { s.unidad = e.target.value; mcSuma(); mcCambio(); });
+  $('mc-presupuesto').addEventListener('input', e => { s.presupuesto = e.target.value === '' ? '' : +e.target.value; mcCambio(); });
+  $('mc-iter').addEventListener('change', e => { s.iter = +e.target.value; mcCambio(); });
+  $('mc-seed').addEventListener('input', e => { s.seed = Math.round(+e.target.value) || 1; mcCambio(); });
+  $('mc-rho').addEventListener('input', e => { s.rho = +e.target.value; $('mc-rho-out').textContent = s.rho.toFixed(2).replace('.', ','); mcCambio(); });
+  $('mc-contexto').addEventListener('input', e => { s.contexto = e.target.value; guardarEstadoConDebounce(); });
+  $('mc-simular').addEventListener('click', mcSimular);
+  $('mc-ia').addEventListener('click', mcAnalizarIA);
+  $('mc-a-redaccion').addEventListener('click', mcAgregarARedaccion);
+  $('mc-csv').addEventListener('click', mcDescargarCSV);
+  $('mc-copiar').addEventListener('click', async e => {
+    const b = e.currentTarget; if (!MC_R) return;
+    try { await navigator.clipboard.writeText(mcResumenTexto()); b.textContent = 'Resumen copiado'; } catch (err) { b.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { b.textContent = 'Copiar resumen'; }, 1800);
+  });
+}
+
+/* ---------- simulación ---------- */
+function mcClave() { const s = mcEstado(); return JSON.stringify([s.unidad, s.presupuesto, s.iter, s.seed, s.rho, s.partidas.map(p => [p.nombre, p.dist, p.min, p.ml, p.max])]); }
+function mcSimular() {
+  const s = mcEstado(), ban = document.getElementById('mc-banner');
+  if (!ban) return;
+  const malas = s.partidas.filter(p => mcValidar(p).length);
+  if (malas.length) { ban.classList.remove('d-none'); ban.textContent = `Corrige ${malas.length === 1 ? 'la partida marcada' : 'las ' + malas.length + ' partidas marcadas'} en rojo para actualizar la simulación.`; return; }
+  ban.classList.add('d-none');
+  const t0 = performance.now();
+  const P = s.partidas, k = P.length, N = s.iter | 0, rho = +s.rho;
+  const inv = P.map(mcInv), rng = mcRng(s.seed | 0);
+  let spare = null;
+  const gauss = () => { if (spare !== null) { const v = spare; spare = null; return v; } let u = rng(); if (u < 1e-300) u = 1e-300; const v = rng(), r = Math.sqrt(-2 * Math.log(u)); spare = r * Math.sin(2 * Math.PI * v); return r * Math.cos(2 * Math.PI * v); };
+  const sr = Math.sqrt(rho), sq = Math.sqrt(1 - rho);
+  const S = P.map(() => new Float64Array(N)), tot = new Float64Array(N);
+  for (let n = 0; n < N; n++) {
+    const z0 = gauss(); let t = 0;
+    for (let j = 0; j < k; j++) {
+      let u = mcPhi(sr * z0 + sq * gauss()); if (u < 1e-10) u = 1e-10; else if (u > 1 - 1e-10) u = 1 - 1e-10;
+      const x = inv[j](u); S[j][n] = x; t += x;
+    }
+    tot[n] = t;
+  }
+  const sorted = Float64Array.from(tot).sort();
+  const q = (arr, pp) => { const i = pp * (arr.length - 1), lo = Math.floor(i), hi = Math.ceil(i); return arr[lo] + (arr[hi] - arr[lo]) * (i - lo); };
+  const cdfAt = v => { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] <= v) lo = m + 1; else hi = m; } return lo / N; };
+  let mean = 0; for (const v of tot) mean += v; mean /= N;
+  let vr = 0; for (const v of tot) vr += (v - mean) ** 2; const sd = Math.sqrt(vr / (N - 1));
+  const base = P.reduce((a, p) => a + (+p.ml), 0);
+  const B = s.presupuesto === '' || s.presupuesto == null ? null : +s.presupuesto;
+  const ranks = arr => { const idx = Array.from({ length: N }, (_, i) => i).sort((a, b) => arr[a] - arr[b]); const r = new Float64Array(N); idx.forEach((ix, pos) => { r[ix] = pos; }); return r; };
+  const corr = (x, y) => { let mx = 0, my = 0; for (let i = 0; i < N; i++) { mx += x[i]; my += y[i]; } mx /= N; my /= N; let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < N; i++) { const dx = x[i] - mx, dy = y[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; } return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0; };
+  const rt = ranks(tot);
+  const items = P.map((p, j) => {
+    const ss = Float64Array.from(S[j]).sort(); let m = 0; for (const v of S[j]) m += v; m /= N;
+    return { nombre: p.nombre || `Partida ${j + 1}`, dist: p.dist, min: p.min, ml: +p.ml, max: p.max, mean: m, p10: q(ss, .1), p50: q(ss, .5), p90: q(ss, .9), rho: p.dist === 'fija' ? 0 : corr(ranks(S[j]), rt) };
+  });
+  const r2 = items.reduce((a, it) => a + it.rho * it.rho, 0);
+  items.forEach(it => { it.contrib = r2 > 0 ? it.rho * it.rho / r2 : 0; it.share = it.mean / mean; it.low = base - it.ml + it.p10; it.high = base - it.ml + it.p90; });
+  MC_R = {
+    N, mean, sd, cv: sd / mean, base, B, sorted, tot, S, items,
+    p10: q(sorted, .1), p50: q(sorted, .5), p80: q(sorted, .8), p90: q(sorted, .9), p95: q(sorted, .95), min: sorted[0], max: sorted[N - 1],
+    probBase: cdfAt(base), probB: B == null ? null : cdfAt(B), q: pp => q(sorted, pp)
+  };
+  MC_R.cont = MC_R.p80 - base;
+  document.getElementById('mc-status').textContent = `${N.toLocaleString('es-CL')} iteraciones · ${Math.round(performance.now() - t0)} ms`;
+  mcRenderKPIs(); mcRenderGraficos(); mcRenderSens();
+  const stale = document.getElementById('mc-ia-stale');
+  if (stale) stale.classList.toggle('d-none', !(s.analisis && s.analisis_clave && s.analisis_clave !== mcClave()));
+}
+
+function mcRenderKPIs() {
+  const R = MC_R, u = mcEstado().unidad;
+  const tile = (cls, lbl, val, note, badge) => `<div class="mc-kpi ${cls}"><div class="mc-lbl">${lbl}</div><div class="mc-val">${val}<small>${u}</small></div>${badge || ''}<div class="mc-note">${note}</div></div>`;
+  let prob;
+  if (R.probB == null) prob = `<div class="mc-kpi"><div class="mc-lbl">Probabilidad de cumplir</div><div class="mc-val">–</div><div class="mc-note">Ingresa un presupuesto disponible para calcularla.</div></div>`;
+  else {
+    const p = R.probB, c = p >= 0.8 ? 'ok' : p >= 0.5 ? 'warn' : 'danger', t = p >= 0.8 ? 'Riesgo bajo' : p >= 0.5 ? 'Riesgo moderado' : 'Riesgo alto';
+    const bs = { ok: 'success', warn: 'warning', danger: 'danger' }[c];
+    prob = `<div class="mc-kpi mc-${c}"><div class="mc-lbl">Prob. de no superar el presupuesto</div><div class="mc-val">${mcPct(p)}</div><span class="badge text-bg-${bs}">${t}</span><div class="mc-note">Presupuesto: ${mcFmtU(R.B)} · holgura vs P80: ${mcFmtU(R.B - R.p80)}</div></div>`;
+  }
+  document.getElementById('mc-kpis').innerHTML = prob +
+    tile('mc-base', 'Estimación base', mcFmt(R.base), `Suma de valores más probables. Solo un ${mcPct(R.probBase, 0)} de las iteraciones queda bajo este valor.`, R.probBase < 0.5 ? '<span class="badge text-bg-warning">Optimista</span>' : '<span class="badge text-bg-light border">Conservadora</span>') +
+    tile('', 'Media simulada', mcFmt(R.mean), `σ = ${mcFmtU(R.sd)} · CV = ${mcPct(R.cv)}`) +
+    tile('', 'P50', mcFmt(R.p50), '50% de probabilidad de no superarlo.') +
+    tile('mc-p80', 'P80', mcFmt(R.p80), `Contingencia sugerida sobre la base: ${mcFmtU(R.cont)} (${mcPct(R.cont / R.base)}).`) +
+    tile('', 'P90', mcFmt(R.p90), `Rango P10–P90: ${mcFmt(R.p10)} a ${mcFmt(R.p90)}.`);
+}
+
+const MC_VLINES = {
+  id: 'mcVlines', afterDatasetsDraw(chart, args, opts) {
+    if (!opts || !opts.lines) return; const { ctx, chartArea: { top, bottom, left, right } } = chart, x = chart.scales.x;
+    ctx.save(); ctx.font = '600 11px "Segoe UI", Roboto, Arial, sans-serif';
+    opts.lines.forEach((l, i) => {
+      if (l.v == null || !isFinite(l.v)) return; const px = x.getPixelForValue(l.v); if (px < left - 1 || px > right + 1) return;
+      ctx.strokeStyle = l.c; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.stroke(); ctx.setLineDash([]);
+      if (!l.label) return;
+      const w = ctx.measureText(l.label).width + 8, y = top + 4 + i * 16; let tx = px + 4; if (tx + w > right) tx = px - w - 4;
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(tx, y, w, 14); ctx.fillStyle = l.c; ctx.textBaseline = 'top'; ctx.fillText(l.label, tx + 4, y + 2);
+    });
+    ctx.restore();
+  }
+};
+function mcRenderGraficos() {
+  if (!window.Chart || !MC_R) return;
+  const R = MC_R, u = mcEstado().unidad;
+  const C = { azul: '#0F69B5', ambar: '#d08700', rojo: '#dc3545', gris: '#6c757d', ink: '#212529', grid: 'rgba(0,0,0,.07)' };
+  Object.keys(MC_CHARTS).forEach(k => { MC_CHARTS[k].destroy(); delete MC_CHARTS[k]; });
+  const corto = v => Number(v).toLocaleString('es-CL', { maximumFractionDigits: Math.abs(v) < 100 ? 1 : 0 });
+  const ejes = (tx, ty) => ({
+    x: { type: 'linear', grid: { color: C.grid }, ticks: { callback: corto, color: C.gris }, title: { display: !!tx, text: tx, color: C.gris } },
+    y: { grid: { color: C.grid }, ticks: { color: C.gris }, title: { display: !!ty, text: ty, color: C.gris } }
+  });
+  const lineas = [{ v: R.base, c: C.gris, label: 'Base' }, { v: R.p50, c: C.ink, label: 'P50' }, { v: R.p80, c: C.ambar, label: 'P80' }, { v: R.B, c: C.rojo, label: 'Presupuesto' }];
+  let lo = R.q(0.001), hi = R.q(0.999);
+  if (R.B != null) { lo = Math.min(lo, R.B); hi = Math.max(hi, R.B); }
+  lo = Math.min(lo, R.base); hi = Math.max(hi, R.base);
+  const pad = (hi - lo) * 0.03 || 1; lo -= pad; hi += pad;
+  const bins = 40, w = (hi - lo) / bins, cnt = new Array(bins).fill(0);
+  for (const v of R.tot) { const k = Math.floor((v - lo) / w); if (k >= 0 && k < bins) cnt[k]++; }
+  const data = cnt.map((n, i) => ({ x: lo + (i + .5) * w, y: n / R.N * 100 }));
+  const o1 = { responsive: true, maintainAspectRatio: false, animation: false, scales: ejes(`Costo total (${u})`, '% de iteraciones'), plugins: { legend: { display: false }, mcVlines: { lines: lineas }, tooltip: { callbacks: { title: it => `${mcFmt(it[0].parsed.x - w / 2)} – ${mcFmt(it[0].parsed.x + w / 2)} ${u}`, label: it => `${it.parsed.y.toLocaleString('es-CL', { maximumFractionDigits: 2 })}% de las iteraciones` } } } };
+  o1.scales.x.min = lo; o1.scales.x.max = hi; o1.scales.y.beginAtZero = true;
+  MC_CHARTS.hist = new Chart(document.getElementById('mc-ch-hist'), { type: 'bar', data: { datasets: [{ data, backgroundColor: data.map(d => R.B != null && d.x > R.B ? 'rgba(220,53,69,.55)' : 'rgba(15,105,181,.6)'), borderWidth: 0, barPercentage: 1, categoryPercentage: 1, grouped: false }] }, options: o1, plugins: [MC_VLINES] });
+
+  const pts = []; for (let i = 0; i <= 200; i++) { const pp = i / 200; pts.push({ x: R.q(pp), y: pp * 100 }); }
+  const o2 = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', axis: 'x', intersect: false }, scales: ejes(`Costo total (${u})`, 'Probabilidad de no superar (%)'), plugins: { legend: { display: false }, mcVlines: { lines: [{ v: R.base, c: C.gris, label: `Base · ${mcPct(R.probBase, 0)}` }, { v: R.p80, c: C.ambar, label: 'P80' }, { v: R.B, c: C.rojo, label: R.probB == null ? '' : `Presupuesto · ${mcPct(R.probB, 0)}` }] }, tooltip: { callbacks: { title: it => mcFmtU(it[0].parsed.x), label: it => `Probabilidad acumulada: ${it.parsed.y.toLocaleString('es-CL', { maximumFractionDigits: 1 })}%` } } } };
+  o2.scales.x.min = lo; o2.scales.x.max = hi; o2.scales.y.min = 0; o2.scales.y.max = 100;
+  MC_CHARTS.cdf = new Chart(document.getElementById('mc-ch-cdf'), { type: 'line', data: { datasets: [{ data: pts, borderColor: C.azul, backgroundColor: 'rgba(15,105,181,.12)', fill: 'origin', pointRadius: 0, borderWidth: 2 }] }, options: o2, plugins: [MC_VLINES] });
+
+  const it = [...R.items].sort((a, b) => (b.high - b.low) - (a.high - a.low));
+  document.getElementById('mc-tornado-box').style.height = Math.max(220, it.length * 42 + 70) + 'px';
+  const o3 = { responsive: true, maintainAspectRatio: false, animation: false, indexAxis: 'y', scales: ejes(`Costo total (${u})`, ''), plugins: { legend: { display: false }, mcVlines: { lines: [{ v: R.base, c: C.gris, label: 'Base' }] }, tooltip: { callbacks: { label: x => { const t = it[x.dataIndex]; return x.datasetIndex === 0 ? `Partida en P10 (${mcFmt(t.p10)}): total ${mcFmtU(t.low)}` : `Partida en P90 (${mcFmt(t.p90)}): total ${mcFmtU(t.high)}`; } } } } };
+  o3.scales.y = { type: 'category', grid: { display: false }, ticks: { color: C.ink } };
+  { const lo3 = Math.min(...it.map(t => t.low)), hi3 = Math.max(...it.map(t => t.high)), pd = (hi3 - lo3) * 0.08 || 1; o3.scales.x.beginAtZero = false; o3.scales.x.min = lo3 - pd; o3.scales.x.max = hi3 + pd; }
+  MC_CHARTS.tor = new Chart(document.getElementById('mc-ch-tornado'), { type: 'bar', data: { labels: it.map(t => t.nombre), datasets: [
+    { data: it.map(t => [t.low, R.base]), backgroundColor: 'rgba(15,105,181,.75)', borderWidth: 0, grouped: false, barPercentage: .7 },
+    { data: it.map(t => [R.base, t.high]), backgroundColor: 'rgba(208,135,0,.8)', borderWidth: 0, grouped: false, barPercentage: .7 }] }, options: o3, plugins: [MC_VLINES] });
+}
+function mcRenderSens() {
+  const it = [...MC_R.items].sort((a, b) => b.contrib - a.contrib);
+  document.getElementById('mc-sens').innerHTML = `<thead><tr><th>Partida</th><th class="mc-num">Media</th><th class="mc-num">P10</th><th class="mc-num">P90</th><th class="mc-num">% total</th><th class="mc-num">ρ</th><th>Contribución</th></tr></thead><tbody>` +
+    it.map(t => `<tr><td>${mcEsc(t.nombre)}</td><td class="mc-num">${mcFmt(t.mean)}</td><td class="mc-num">${mcFmt(t.p10)}</td><td class="mc-num">${mcFmt(t.p90)}</td><td class="mc-num">${mcPct(t.share)}</td><td class="mc-num">${t.rho.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td><div class="mc-contrib"><div class="mc-track"><div class="mc-fill" style="width:${(t.contrib * 100).toFixed(1)}%"></div></div><span class="mc-num small">${mcPct(t.contrib)}</span></div></td></tr>`).join('') + '</tbody>';
+}
+
+/* ---------- resumen, IA y exportación ---------- */
+function mcDatos() {
+  const R = MC_R, s = mcEstado(), p = APP_STATE.proyecto, r = x => Math.round(x * 100) / 100;
+  return {
+    proyecto: p.nombre || '', tipo_proceso: p.tipo_proceso || '', etapa: p.etapa || '', nivel_proporcionalidad: p.nivel_proporcionalidad || '',
+    unidad: s.unidad, iteraciones: R.N, correlacion_entre_partidas: +s.rho, presupuesto_disponible: R.B,
+    partidas: R.items.map(t => ({ nombre: t.nombre, distribucion: t.dist, minimo: t.dist === 'fija' ? null : +t.min, mas_probable: t.ml, maximo: t.dist === 'fija' ? null : +t.max })),
+    resultados: {
+      estimacion_base: r(R.base), media: r(R.mean), desviacion_estandar: r(R.sd), coef_variacion_pct: r(R.cv * 100),
+      P10: r(R.p10), P50: r(R.p50), P80: r(R.p80), P90: r(R.p90), P95: r(R.p95),
+      prob_no_superar_base_pct: r(R.probBase * 100), prob_no_superar_presupuesto_pct: R.probB == null ? null : r(R.probB * 100),
+      contingencia_P80_menos_base: r(R.cont), contingencia_pct_sobre_base: r(R.cont / R.base * 100)
+    },
+    sensibilidad: [...R.items].sort((a, b) => b.contrib - a.contrib).map(t => ({ partida: t.nombre, contribucion_varianza_pct: r(t.contrib * 100), rho_spearman: r(t.rho), P10: r(t.p10), P90: r(t.p90), total_si_partida_en_P10: r(t.low), total_si_partida_en_P90: r(t.high) }))
+  };
+}
+function mcResumenTexto() {
+  const R = MC_R, s = mcEstado();
+  const l = [`Análisis de riesgo del presupuesto — ${APP_STATE.proyecto.nombre || 'Proyecto'}`,
+    `Simulación de Montecarlo: ${R.N.toLocaleString('es-CL')} iteraciones, correlación entre partidas ${String(s.rho).replace('.', ',')}.`,
+    `Estimación base: ${mcFmtU(R.base)} (probabilidad de no superarla: ${mcPct(R.probBase)}).`,
+    `Media: ${mcFmtU(R.mean)} · σ: ${mcFmtU(R.sd)} · CV: ${mcPct(R.cv)}.`,
+    `P50: ${mcFmtU(R.p50)} · P80: ${mcFmtU(R.p80)} · P90: ${mcFmtU(R.p90)}.`,
+    `Contingencia sugerida (P80 − base): ${mcFmtU(R.cont)} (${mcPct(R.cont / R.base)}).`];
+  if (R.probB != null) l.push(`Probabilidad de no superar el presupuesto disponible de ${mcFmtU(R.B)}: ${mcPct(R.probB)}.`);
+  l.push('Contribución a la incertidumbre:');
+  [...R.items].sort((a, b) => b.contrib - a.contrib).forEach(t => l.push(`- ${t.nombre}: ${mcPct(t.contrib)}`));
+  if (s.analisis) l.push('', 'Análisis:', s.analisis);
+  return l.join('\n');
+}
+function mcMd(src) {
+  const inline = x => mcEsc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  String(src).split(/\r?\n/).forEach(raw => {
+    const l = raw.trim(); let m;
+    if (!l) { close(); return; }
+    if ((m = l.match(/^#{1,2}\s+(.*)/))) { close(); html += `<h3>${inline(m[1])}</h3>`; return; }
+    if ((m = l.match(/^#{3,6}\s+(.*)/))) { close(); html += `<h4>${inline(m[1])}</h4>`; return; }
+    if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; return; }
+    if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; return; }
+    close(); html += `<p class="mb-2">${inline(l)}</p>`;
+  });
+  close(); return html;
+}
+function mcPrompt() {
+  const s = mcEstado();
+  return `Eres un especialista en formulación y evaluación de proyectos de inversión pública en infraestructura de educación parvularia en Chile, y en gestión de costos y riesgos de construcción. Analiza los resultados de una simulación de Montecarlo del presupuesto de inversión de este proyecto.
+
+Responde en español de Chile, en Markdown, con estas secciones y en este orden:
+## Lectura general
+## Partidas críticas
+## Contingencia recomendada
+## Recomendaciones de gestión de riesgo
+## Supuestos y limitaciones del modelo
+
+Reglas:
+- Usa solo las cifras entregadas y cítalas con su unidad (${s.unidad}); no inventes otros datos.
+- Explica la diferencia entre la estimación base y los percentiles P50/P80/P90, y la probabilidad de cumplir el presupuesto disponible.
+- En "Partidas críticas", apóyate en la contribución a la varianza y en el tornado; propone acciones concretas para reducir la incertidumbre de las 2 o 3 partidas principales.
+- En "Contingencia recomendada", propone un monto y su justificación (P80 o P90 según la tolerancia al riesgo).
+- Considera la etapa de formulación y la postulación al Sistema Nacional de Inversiones, el riesgo de que la licitación resulte desierta o con ofertas sobre el presupuesto, y la gestión de modificaciones y aumentos de obra según bases y contrato.
+- No cites artículos de leyes ni porcentajes normativos específicos salvo que estés seguro de que son correctos y vigentes.
+- Comenta si la correlación entre partidas usada parece razonable.
+- Extensión máxima: unas 450 palabras. Directo y profesional.
+${s.contexto ? `\nContexto entregado por el usuario:\n${s.contexto}\n` : ''}
+Datos (JSON):
+${JSON.stringify(mcDatos(), null, 1)}`;
+}
+async function mcAnalizarIA() {
+  if (!MC_R) return;
+  if (!iaDisponible()) { mostrarToast(mensajeIANoDisponible(), 'warning'); return; }
+  const btn = document.getElementById('mc-ia'), out = document.getElementById('mc-ia-out'), s = mcEstado();
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analizando…';
+  try {
+    const result = await llamarClaude(mcPrompt(), 'Error al generar el análisis', 2000);
+    const texto = result.content.map(c => c.text || '').join('').trim();
+    s.analisis = texto; s.analisis_clave = mcClave();
+    out.innerHTML = mcMd(texto);
+    document.getElementById('mc-a-redaccion').disabled = false;
+    document.getElementById('mc-ia-stale').classList.add('d-none');
+    guardarEstadoConDebounce();
+    mostrarToast('Análisis de riesgo generado', 'success');
+  } catch (e) {
+    console.error('Error en análisis de riesgo IA:', e);
+    mostrarToast('Error al generar el análisis con IA: ' + e.message, 'danger');
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-stars"></i> Analizar resultados con IA';
+  }
+}
+function mcAgregarARedaccion() {
+  const s = mcEstado(), p = APP_STATE.proyecto;
+  if (!s.analisis) return;
+  if (!p.redaccion) p.redaccion = {};
+  const bloque = 'Análisis de riesgo del presupuesto (simulación de Montecarlo)\n\n' + limpiarMarkdown(s.analisis);
+  const actual = (p.redaccion.evaluacion_economica || '').trim();
+  p.redaccion.evaluacion_economica = actual ? actual + '\n\n' + bloque : bloque;
+  guardarEstadoConDebounce();
+  mostrarToast('Análisis agregado al texto de Evaluación Económica (módulo 8)', 'success');
+}
+function mcDescargarCSV() {
+  if (!MC_R) return;
+  const R = MC_R, dec = v => String(Math.round(v * 1000) / 1000).replace('.', ',');
+  const filas = [['iteracion', ...R.items.map(t => `"${t.nombre.replace(/"/g, '""')}"`), 'total'].join(';')];
+  for (let n = 0; n < R.N; n++) { const f = [n + 1]; for (let j = 0; j < R.S.length; j++) f.push(dec(R.S[j][n])); f.push(dec(R.tot[n])); filas.push(f.join(';')); }
+  const blob = new Blob(['﻿' + filas.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'simulacion_montecarlo.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 function iaDisponible() {
   if (CONFIG_SERVIDOR.ia_clave_servidor) return !!localStorage.getItem(CLAVE_TOKEN);
   return !!APP_STATE.config.anthropic_api_key;
@@ -9429,34 +10165,50 @@ function renderCalculadoraDotacionDTO181() {
   const filasVisibles = DOTACION_DTO181.map((d, i) => ({ d, actual: filasActual[i].dotacion, proy: filasProy[i].dotacion })).filter(f => f.actual > 0 || f.proy > 0);
 
   cont.innerHTML = `
-    <div class="row g-2 align-items-end mb-2">
-      <div class="col-md-9">
-        <label class="form-label small mb-0" for="normativa-coeficientes">Coeficientes técnicos (art. 10 DS N°315/2010, Reconocimiento Oficial)</label>
-        <select class="form-select form-select-sm" id="normativa-coeficientes">
-          ${Object.entries(NORMATIVA_COEFICIENTES).map(([k, n]) => `<option value="${k}" ${k === claveNorma ? 'selected' : ''}>${n.nombre}${k === NORMATIVA_COEFICIENTES_DEFECTO ? ' (recomendado)' : ''}</option>`).join('')}
-        </select>
+    <div class="sub-bloque">
+      <div class="sub-bloque-titulo">1 · Norma de coeficientes técnicos</div>
+      <div class="row g-2">
+        <div class="col-lg-9">
+          <label class="form-label small mb-1" for="normativa-coeficientes">Coeficientes técnicos (art. 10 DS N°315/2010, Reconocimiento Oficial)</label>
+          <select class="form-select form-select-sm" id="normativa-coeficientes">
+            ${Object.entries(NORMATIVA_COEFICIENTES).map(([k, n]) => `<option value="${k}" ${k === claveNorma ? 'selected' : ''}>${n.nombre}${k === NORMATIVA_COEFICIENTES_DEFECTO ? ' (recomendado)' : ''}</option>`).join('')}
+          </select>
+        </div>
       </div>
+      ${normaVencida ? `<div class="alert alert-danger small py-2 mt-2 mb-0">La norma seleccionada dejó de ser exigible el ${norma.vigente_hasta.split('-').reverse().join('-')}. Selecciona la vigente.</div>` : ''}
+      ${htmlAyuda('¿Por qué se recomienda esta norma?',
+        `<p>El DS N°241/2017 sube la exigencia: en sala cuna, 1 educadora cada 21 lactantes; en niveles medios, 1 educadora cada 28 y 1 técnico cada 14 niños. Su entrada en vigencia fue postergada y, según el DS N°219 (D.O. 03-03-2026), es exigible desde el <strong>01-01-2028</strong>. Como el proyecto operará durante ese período, se recomienda usar esas cifras.</p>
+         <p>La misma norma se aplica a la situación actual y a la situación con proyecto, para que el costo incremental refleje el proyecto y no el cambio normativo.</p>
+         <p>Nivel Medio proyectado: se reparte mitad Medio Menor y mitad Medio Mayor. El actual usa el desglose real del Módulo 3.</p>`)}
     </div>
-    <div class="form-text mb-2">
-      El DS N°241/2017 sube la exigencia (sala cuna: 1 educadora cada 21 lactantes; niveles medios: 1 educadora cada 28 y 1 técnico cada 14). Su entrada en vigencia fue postergada y, según el DS N°219 (D.O. 03-03-2026), es exigible desde el <strong>01-01-2028</strong>.
-      Como el proyecto operará durante ese período, se recomienda usar esas cifras. La misma norma se aplica a la situación actual y a la situación con proyecto, para que el costo incremental refleje el proyecto y no el cambio normativo.
-      Nivel Medio proyectado: se reparte mitad Medio Menor / mitad Medio Mayor; el actual usa el desglose real del Módulo 3.
-    </div>
-    ${normaVencida ? `<div class="alert alert-danger small py-2 mb-2">La norma seleccionada dejó de ser exigible el ${norma.vigente_hasta.split('-').reverse().join('-')}. Selecciona la vigente.</div>` : ''}
-    <div class="row g-2 align-items-end mb-2">
-      <div class="col-md-5">
-        <label class="form-label small mb-0" for="uf-remuneraciones">Valor UF para sueldos ($)</label>
-        <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="uf-remuneraciones" value="${mg.valor_uf_remuneraciones}">
+
+    <div class="sub-bloque">
+      <div class="sub-bloque-titulo">2 · Valor UF para los sueldos</div>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label small mb-1" for="uf-remuneraciones">Valor UF ($)</label>
+          <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="uf-remuneraciones" value="${mg.valor_uf_remuneraciones}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1" for="fecha-uf-remuneraciones">Fecha de la UF usada</label>
+          <input type="date" class="form-control form-control-sm" id="fecha-uf-remuneraciones" value="${mg.fecha_uf_remuneraciones || ''}">
+        </div>
       </div>
-      <div class="col-md-4">
-        <label class="form-label small mb-0" for="fecha-uf-remuneraciones">Fecha de la UF usada</label>
-        <input type="date" class="form-control form-control-sm" id="fecha-uf-remuneraciones" value="${mg.fecha_uf_remuneraciones || ''}">
-      </div>
+      <div class="form-text mt-2">Usa la UF del <strong>31 de diciembre del año anterior</strong> (en 2026, la del 31-12-2025).</div>
+      ${htmlAyuda('Más detalle sobre la escala de sueldos',
+        `<p><strong>Usa siempre la UF del 31 de diciembre del año anterior</strong> para calcular los sueldos teóricos del año en curso (ej.: en 2026 se usa la UF del 31-12-2025). La escala de grados está expresada en UF (Insumos/GRADO Y REMUNERACIONES.xlsx, remuneraciones 2025 llevadas a UF con el valor UF del 31-12-2024 = $38.416,69), por lo que reajusta sola al cambiar el valor de UF de arriba.</p>`)}
     </div>
-    <div class="form-text mb-2"><strong>Usa siempre la UF del 31 de diciembre del año anterior</strong> para calcular los sueldos teóricos del año en curso (ej.: en 2026 se usa la UF del 31-12-2025). La escala de grados está expresada en UF (Insumos/GRADO Y REMUNERACIONES.xlsx, remuneraciones 2025 llevadas a UF con el valor UF del 31-12-2024 = $38.416,69), por lo que reajusta sola al cambiar el valor de UF de arriba.</div>
-    <div class="form-text mb-2">Cupos usados — Sala Cuna: actual ${actuales.sc} / proyectada ${sc_proy} · Nivel Medio: actual ${actuales.nm} / proyectada ${nm_proy} (Módulos 3 y 5).${esConstruccionNueva() ? ' Proyecto de Construcción nueva: la dotación actual queda en 0 automáticamente.' : ''}</div>
+
+    <div class="sub-bloque">
+      <div class="sub-bloque-titulo">3 · Dotación y costo por cargo</div>
+      <div class="datos-contexto mb-2">
+        <span class="dato">Sala Cuna: actual <b>${actuales.sc}</b> · proyectada <b>${sc_proy}</b></span>
+        <span class="dato">Nivel Medio: actual <b>${actuales.nm}</b> · proyectada <b>${nm_proy}</b></span>
+        <span class="dato text-muted">Cupos tomados de los Módulos 3 y 5</span>
+      </div>
+      ${esConstruccionNueva() ? `<div class="form-text mb-2">Proyecto de Construcción nueva: la dotación actual queda en 0 automáticamente.</div>` : ''}
     ${filasVisibles.length ? `
-    <div class="table-responsive mb-2">
+      <div class="table-responsive mb-2">
       <table class="table table-sm table-bordered align-middle">
         <thead><tr><th>Cargo (según ${norma.corto})</th><th style="width:80px">Dot. actual</th><th style="width:80px">Dot. proyectada</th><th style="width:220px">Grado EUS (Escala Única de Sueldos)</th><th style="width:150px">Costo anual por persona ($)</th></tr></thead>
         <tbody>
@@ -9475,10 +10227,13 @@ function renderCalculadoraDotacionDTO181() {
           `).join('')}
         </tbody>
       </table>
-    </div>
-    <div class="form-text mb-2">Dotación mínima calculada según los coeficientes técnicos del art. 10 del DS N°315/2010 (${norma.corto}). Es un piso normativo: si el establecimiento contrata más personal del exigido, ese es el costo real — puedes seleccionar el grado real de la Escala Única de Sueldos o ingresar el monto manualmente. Al aplicar, esta propuesta reemplaza el costo "Personal" de la tabla de arriba (suma dotación × costo por persona) y queda además detallada, editable, en la Tabla de Dotación del Modelo de Gestión (Módulo 9).</div>
-    <button class="btn btn-sm btn-outline-primary" id="btn-aplicar-dotacion-dto181">Aplicar dotación teórica a Personal (O&amp;M) y al Modelo de Gestión</button>
+      </div>
+      ${htmlAyuda('¿Qué significa esta dotación?', `<p>Dotación mínima calculada según los coeficientes técnicos del art. 10 del DS N°315/2010 (${norma.corto}). Es un piso normativo: si el establecimiento contrata más personal del exigido, ese es el costo real — puedes seleccionar el grado real de la Escala Única de Sueldos o ingresar el monto manualmente. Al aplicar, esta propuesta reemplaza el costo "Personal" de la tabla de arriba (suma dotación × costo por persona) y queda además detallada, editable, en la Tabla de Dotación del Modelo de Gestión (Módulo 9).</p>`)}
+      <div class="mt-3">
+        <button class="btn btn-sm btn-primary" id="btn-aplicar-dotacion-dto181">Aplicar dotación teórica a Personal (O&amp;M) y al Modelo de Gestión</button>
+      </div>
     ` : '<div class="alert alert-secondary py-2 mb-0">Completa los cupos de Sala Cuna / Nivel Medio actuales (Módulo 3) y proyectados (Módulo 5) para calcular la dotación teórica.</div>'}
+    </div>
   `;
 
   document.getElementById('normativa-coeficientes').addEventListener('change', e => {
@@ -9750,7 +10505,7 @@ function renderModuloResumen() {
       Proceso: <strong>${p.tipo_proceso || '-'}</strong> | Comuna: <strong>${p.comuna || '-'}</strong></p>
 
       <h6 class="border-bottom pb-1 mt-3">Diagnóstico</h6>
-      <p>ICov: <strong>${ins ? ins.ICov.toFixed(2) : '-'}</strong> | ICal: <strong>${ins ? ins.ICal.toFixed(2) : '-'}</strong> |
+      <p>ICov: <strong>${ins ? ins.ICov.toFixed(2) : '-'}</strong> | ICal: <strong>${ins ? (ins.ICal != null ? ins.ICal.toFixed(2) : 'No aplica') : '-'}</strong> |
       INS: <strong>${ins ? ins.INS.toFixed(3) : '-'}</strong> | Déficit: <strong>${ins ? ins.deficit.toFixed(3) : '-'}</strong> ${ins ? `(${ins.interpretacion})` : ''}</p>
 
       <h6 class="border-bottom pb-1 mt-3">Solución Recomendada</h6>
@@ -9816,7 +10571,7 @@ BIP: ${p.bip || '-'} | Institución: ${p.institucion || '-'}
 Proceso: ${p.tipo_proceso || '-'} | Comuna: ${p.comuna || '-'}
 
 DIAGNÓSTICO
-ICov: ${ins ? ins.ICov.toFixed(2) : '-'} | ICal: ${ins ? ins.ICal.toFixed(2) : '-'} | INS: ${ins ? ins.INS.toFixed(3) : '-'} | Déficit: ${ins ? ins.deficit.toFixed(3) : '-'}
+ICov: ${ins ? ins.ICov.toFixed(2) : '-'} | ICal: ${ins ? (ins.ICal != null ? ins.ICal.toFixed(2) : 'No aplica') : '-'} | INS: ${ins ? ins.INS.toFixed(3) : '-'} | Déficit: ${ins ? ins.deficit.toFixed(3) : '-'}
 
 SOLUCIÓN RECOMENDADA
 ${ganadora ? `${ganadora.nombre} — Inversión: $${Math.round(ganadora.inversion).toLocaleString('es-CL')} — VAC: $${Math.round(ganadora.vac).toLocaleString('es-CL')} — CAE: $${Math.round(ganadora.cae).toLocaleString('es-CL')}` : 'Sin evaluación económica calculada'}

@@ -367,6 +367,9 @@ details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
   #vista-impresion-epi th { background: #0F69B5; color: #fff; }
   #vista-impresion-epi img { max-width: 300px; max-height: 220px; margin: 6px; border: 1px solid #ccc; }
   #vista-impresion-epi p { text-align: justify; line-height: 1.5; }
+  #vista-impresion-epi .doc-titulo { text-align: center; font-size: 20pt; margin: 0 0 12px; }
+  #vista-impresion-epi .doc-subtitulo { font-size: 13pt; margin: 18px 0 8px; color: #003366; }
+  #vista-impresion-epi .doc-firma { text-align: center; margin-top: 60px; }
 }
 
 /* ---- Módulo 7b: Análisis de riesgo del presupuesto (Montecarlo) ---- */
@@ -394,7 +397,16 @@ details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
 .mc-chart { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: .9rem; }
 .mc-chart h6 { margin: 0 0 .35rem; font-weight: 600; }
 .mc-chart-box { position: relative; height: 290px; }
-.mc-contrib { display: flex; align-items: center; gap: 6px; min-width: 140px; }
+.mc-contrib { display: flex; align-items: center; gap: 6px; min-width: 120px; }
+/* Tabla "Contribución a la incertidumbre": letra más chica y nombres en una línea */
+#mc-sens { font-size: .8rem; }
+#mc-sens th { font-size: .68rem; padding: .35rem .4rem; }
+#mc-sens td { padding: .35rem .4rem; }
+#mc-sens td:first-child { white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+#contenido-riesgo-mc #mc-sens th.mc-sin-mayus { text-transform: none !important; font-size: .9rem; }
+#contenido-riesgo-mc #mc-sens .mc-contrib { font-size: .74rem; min-width: 92px; gap: 4px; }
+#contenido-riesgo-mc #mc-sens .mc-contrib .mc-track { min-width: 34px; }
+#contenido-riesgo-mc #mc-sens th, #contenido-riesgo-mc #mc-sens td { padding-left: .3rem; padding-right: .3rem; }
 .mc-contrib .mc-track { flex: 1; height: 8px; background: var(--light-bg); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
 .mc-contrib .mc-fill { height: 100%; background: var(--primary); }
 .mc-ia { max-width: 80ch; line-height: 1.6; }
@@ -552,7 +564,11 @@ details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
       <div id="lista-proyectos"></div>
 
       <hr>
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-cargar-demo-proyectos">Cargar ejemplo Las Cuncunitas (modo local, sin guardar en servidor)</button>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-cargar-demo-proyectos">Cargar ejemplo Las Cuncunitas (modo local, sin guardar en servidor)</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-importar-respaldo"><i class="bi bi-upload"></i> Importar respaldo (.json)</button>
+        <input type="file" id="input-importar-respaldo" accept=".json,application/json" class="d-none">
+      </div>
     </div>
   </div>
 
@@ -632,6 +648,11 @@ details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
         <div class="step-item" data-modulo="9">
           <span class="step-icono"><i class="bi bi-file-earmark-text"></i></span>
           <span class="step-texto">9. Resumen y Exportación</span>
+          <span class="step-estado"></span>
+        </div>
+        <div class="step-item" data-modulo="10">
+          <span class="step-icono"><i class="bi bi-diagram-3"></i></span>
+          <span class="step-texto">10. Modelo de Gestión</span>
           <span class="step-estado"></span>
         </div>
       </nav>
@@ -734,7 +755,18 @@ details.ayuda-detalle > .ayuda-cuerpo p:last-child { margin-bottom: 0; }
           <div class="card-seccion" id="contenido-modulo-9"></div>
           <div class="barra-navegacion-modulo">
             <button class="btn btn-outline-secondary" onclick="irModuloAnterior()">Anterior</button>
-            <button class="btn btn-primary" onclick="exportarJSON()">Exportar JSON</button>
+            <button class="btn btn-outline-primary" onclick="guardarEstado()">Guardar</button>
+            <button class="btn btn-primary" onclick="irModuloSiguiente()">Siguiente</button>
+          </div>
+        </section>
+
+        <!-- MÓDULO 10: Modelo de Gestión (paso final) -->
+        <section id="modulo-10" class="modulo-container">
+          <div class="modulo-header"><h2>10. Modelo de Gestión</h2></div>
+          <div class="card-seccion" id="contenido-modulo-10"></div>
+          <div class="barra-navegacion-modulo">
+            <button class="btn btn-outline-secondary" onclick="irModuloAnterior()">Anterior</button>
+            <button class="btn btn-primary" onclick="guardarEstado()">Guardar</button>
           </div>
         </section>
 
@@ -3131,7 +3163,8 @@ function mostrarModulo(num) {
     6: esConservacion ? renderModuloEstandaresMineduc : renderModuloEquipamiento,
     7: esConservacion ? renderModuloEvaluacionNoAplica : (esActualizacionDiseno ? renderModuloActualizacionDiseno : renderModuloEvaluacion),
     8: renderModuloRedaccion,
-    9: renderModuloResumen
+    9: renderModuloResumen,
+    10: renderModuloModeloGestion
   };
   if (renderers[num]) renderers[num]();
   if (num === 7) renderRiesgoMontecarlo();
@@ -3200,17 +3233,19 @@ function actualizarSidebar() {
   });
 }
 
+const TOTAL_MODULOS = 10;
+
 function actualizarProgresoGeneral() {
-  const total = 9;
+  const total = TOTAL_MODULOS;
   const completados = APP_STATE.ui.modulos_completados.length;
-  const pct = Math.round((completados / total) * 100);
+  const pct = Math.min(100, Math.round((completados / total) * 100));
   document.getElementById('progreso-general-pct').textContent = pct + '%';
   document.getElementById('progreso-general-bar').style.width = pct + '%';
 }
 
 function irModuloSiguiente() {
   marcarModuloCompletado(APP_STATE.ui.modulo_actual);
-  mostrarModulo(Math.min(9, APP_STATE.ui.modulo_actual + 1));
+  mostrarModulo(Math.min(TOTAL_MODULOS, APP_STATE.ui.modulo_actual + 1));
 }
 
 function irModuloAnterior() {
@@ -7213,12 +7248,52 @@ function formatearFechaLarga(d) {
 
 function docxParrafo(texto, opts) {
   opts = opts || {};
-  const { Paragraph, TextRun, AlignmentType, HeadingLevel } = docx;
+  const { Paragraph, TextRun, AlignmentType } = docx;
+  const lineas = String(texto == null ? '' : texto).split('\n');
   return new Paragraph({
-    alignment: opts.centrado ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
-    spacing: { after: 200 },
-    children: [new TextRun({ text: texto, bold: !!opts.bold, size: opts.size || 22 })]
+    alignment: opts.centrado ? AlignmentType.CENTER : (lineas.length > 1 ? AlignmentType.LEFT : AlignmentType.JUSTIFIED),
+    spacing: { after: 200, line: 300 },
+    children: lineas.map((l, i) => new TextRun({ text: l, bold: !!opts.bold, size: opts.size || 22, break: i > 0 ? 1 : 0 }))
   });
+}
+
+/* Render de documentos a Word o a vista de impresión (PDF) con el mismo contenido.
+   Así el Word y el PDF del Modelo de Gestión nunca se desincronizan. */
+function crearRenderDocumento(formato) {
+  const esWord = formato === 'word';
+  const esc = (t) => escaparHtml(t == null ? '' : String(t));
+  return {
+    esWord,
+    titulo: (t) => esWord ? docxTitulo(t) : `<h1 class="doc-titulo">${esc(t)}</h1>`,
+    parrafo: (t, o = {}) => {
+      if (esWord) {
+        const partes = String(t == null ? '' : t).split(/\n+/).map(x => x.trim()).filter(Boolean);
+        return partes.length > 1 ? partes.map(x => docxParrafo(x, o)) : docxParrafo(t, o);
+      }
+      if (o.bold && !o.centrado) return `<h2 class="doc-subtitulo">${esc(t)}</h2>`;
+      const estilo = [o.centrado ? 'text-align:center' : '', o.bold ? 'font-weight:700' : '', o.size ? `font-size:${o.size / 2}pt` : ''].filter(Boolean).join(';');
+      return `<p style="${estilo}">${esc(t).replace(/\n/g, '<br>')}</p>`;
+    },
+    tabla: (enc, filas) => esWord ? docxTablaSimple(enc, filas)
+      : `<table><thead><tr>${enc.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
+    firma: (n, c, i) => esWord ? docxFirma(n, c, i)
+      : [`<div class="doc-firma"><strong>${esc(n || '(Nombre y firma)')}</strong><br>${esc(c || '(Cargo)')}<br>${esc(i || '')}</div>`],
+    espacio: () => esWord ? new docx.Paragraph({ children: [] }) : '<div style="height:8px"></div>'
+  };
+}
+
+// Muestra un documento HTML en la vista de impresión y abre el diálogo (el usuario elige "Guardar como PDF").
+function imprimirDocumentoHTML(html, mensaje) {
+  const cont = document.getElementById('vista-impresion-epi');
+  cont.innerHTML = `<div class="doc-impresion">${html}</div>`;
+  document.body.classList.add('modo-impresion-epi');
+  mostrarToast(mensaje || 'Usa "Guardar como PDF" en el diálogo de impresión.', 'success');
+  const limpiar = () => {
+    document.body.classList.remove('modo-impresion-epi');
+    window.removeEventListener('afterprint', limpiar);
+  };
+  window.addEventListener('afterprint', limpiar);
+  setTimeout(() => window.print(), 150);
 }
 
 function docxTitulo(texto) {
@@ -9621,8 +9696,8 @@ function mcRenderGraficos() {
 }
 function mcRenderSens() {
   const it = [...MC_R.items].sort((a, b) => b.contrib - a.contrib);
-  document.getElementById('mc-sens').innerHTML = `<thead><tr><th>Partida</th><th class="mc-num">Media</th><th class="mc-num">P10</th><th class="mc-num">P90</th><th class="mc-num">% total</th><th class="mc-num">ρ</th><th>Contribución</th></tr></thead><tbody>` +
-    it.map(t => `<tr><td>${mcEsc(t.nombre)}</td><td class="mc-num">${mcFmt(t.mean)}</td><td class="mc-num">${mcFmt(t.p10)}</td><td class="mc-num">${mcFmt(t.p90)}</td><td class="mc-num">${mcPct(t.share)}</td><td class="mc-num">${t.rho.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td><div class="mc-contrib"><div class="mc-track"><div class="mc-fill" style="width:${(t.contrib * 100).toFixed(1)}%"></div></div><span class="mc-num small">${mcPct(t.contrib)}</span></div></td></tr>`).join('') + '</tbody>';
+  document.getElementById('mc-sens').innerHTML = `<thead><tr><th>Partida</th><th class="mc-num">Media</th><th class="mc-num">P10</th><th class="mc-num">P90</th><th class="mc-num" title="Peso de la partida en el costo total (media)">% costo</th><th class="mc-num mc-sin-mayus" title="Correlación de rangos (Spearman) entre la partida y el costo total">ρ</th><th title="Contribución a la varianza del costo total">Aporte</th></tr></thead><tbody>` +
+    it.map(t => `<tr><td title="${mcEsc(t.nombre)}">${mcEsc(t.nombre)}</td><td class="mc-num">${mcFmt(t.mean)}</td><td class="mc-num">${mcFmt(t.p10)}</td><td class="mc-num">${mcFmt(t.p90)}</td><td class="mc-num">${mcPct(t.share)}</td><td class="mc-num">${t.rho.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td><div class="mc-contrib"><div class="mc-track"><div class="mc-fill" style="width:${(t.contrib * 100).toFixed(1)}%"></div></div><span class="mc-num small">${mcPct(t.contrib)}</span></div></td></tr>`).join('') + '</tbody>';
 }
 
 /* ---------- resumen, IA y exportación ---------- */
@@ -9895,6 +9970,45 @@ function renderTablaDotacionGestion() {
   });
 }
 
+// Hitos típicos de un proyecto de infraestructura parvularia (plazos referenciales, editables)
+function hitosTipicos() {
+  const nueva = esConstruccionNueva();
+  return [
+    ['Aprobación técnica del proyecto (RS del Ministerio de Desarrollo Social)', 'Mes 0'],
+    ['Licitación y adjudicación de las obras', 'Meses 1 a 3'],
+    ...(nueva ? [] : [['Traslado de los párvulos a la sede provisoria / activación del plan de contingencia', 'Mes 3']]),
+    ['Entrega de terreno e inicio de obras', 'Mes 4'],
+    ['Término de obras y recepción provisoria', 'Mes 15'],
+    ['Recepción definitiva municipal', 'Mes 16'],
+    ['Instalación de equipamiento y mobiliario', 'Mes 16'],
+    ['Autorización de funcionamiento / Reconocimiento Oficial', 'Mes 17'],
+    [nueva ? 'Matrícula e inicio de la operación' : 'Retorno de la comunidad educativa e inicio de la operación', 'Mes 18']
+  ];
+}
+
+function cargarHitosTipicos(btn) {
+  const mg = inicializarModeloGestion(APP_STATE.proyecto);
+  const hayFilas = (mg.cronograma || []).some(f => (f.hito || '').trim() || (f.plazo || '').trim());
+  if (hayFilas && btn.dataset.confirmando !== '1') {
+    btn.dataset.confirmando = '1';
+    btn.dataset.textoOriginal = btn.innerHTML;
+    btn.innerHTML = '¿Reemplazar los hitos actuales? Haz clic de nuevo';
+    btn.classList.add('btn-danger'); btn.classList.remove('btn-outline-secondary');
+    setTimeout(() => {
+      if (btn.isConnected && btn.dataset.confirmando === '1') {
+        btn.dataset.confirmando = '0';
+        btn.innerHTML = btn.dataset.textoOriginal;
+        btn.classList.remove('btn-danger'); btn.classList.add('btn-outline-secondary');
+      }
+    }, 4000);
+    return;
+  }
+  mg.cronograma = hitosTipicos().map(([hito, plazo]) => ({ hito, plazo }));
+  guardarEstadoConDebounce();
+  renderSeccionModeloGestion();
+  mostrarToast('Hitos típicos cargados. Ajusta los plazos a tu proyecto.', 'success');
+}
+
 function agregarFilaCronogramaGestion() {
   APP_STATE.proyecto.modelo_gestion.cronograma.push({ hito: '', plazo: '' });
   guardarEstadoConDebounce();
@@ -10065,15 +10179,16 @@ function renderSeccionModeloGestion() {
   const p = APP_STATE.proyecto;
   const tieneApiKey = iaDisponible();
   const mg = inicializarModeloGestion(p);
+  const ejes = Object.keys(EJES_MODELO_GESTION);
+  const separarTitulo = (t) => { const m = /^(\d+)\.\s*(.*)$/.exec(t); return m ? [m[1], m[2]] : ['', t]; };
 
   cont.innerHTML = `
-    <h4 class="mt-4" style="color:var(--primary)">Modelo de Gestión</h4>
-    <div class="alert alert-info small">Documento exigido por la metodología SNI para acreditar que la alternativa seleccionada cuenta con las acciones, actividades y recursos necesarios para su sustentabilidad institucional, operativa y financiera una vez ejecutado el proyecto.</div>
+    <div class="form-text mb-3" style="font-size:.92rem">Documento exigido por la metodología SNI para acreditar que la alternativa seleccionada cuenta con las acciones, actividades y recursos necesarios para su sustentabilidad institucional, operativa y financiera una vez ejecutado el proyecto.</div>
     ${!tieneApiKey ? `<div class="alert alert-warning">${mensajeIANoDisponible()}</div>` : ''}
 
-    ${Object.keys(EJES_MODELO_GESTION).map(eje => `
-      <div class="card-seccion mb-3">
-        <h6>${EJES_MODELO_GESTION[eje].titulo}</h6>
+    ${ejes.map(eje => { const [num, titulo] = separarTitulo(EJES_MODELO_GESTION[eje].titulo); return `
+      <div class="card-seccion mb-4">
+        ${htmlEncabezadoSeccion(num, titulo, '')}
         <textarea class="form-control mb-2" id="texto-eje-${eje}" rows="6">${mg.ejes[eje] || ''}</textarea>
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div class="d-flex gap-2">
@@ -10083,22 +10198,49 @@ function renderSeccionModeloGestion() {
           <span class="small text-muted" id="tokens-eje-${eje}"></span>
         </div>
         ${eje === 'rrhh' ? `
-          <hr><h6 class="mt-3">Tabla de Dotación de Personal</h6>
-          <div class="form-text mb-2">Se calcula en el Módulo 7 (Evaluación Económica) → Calculadora de Dotación Teórica (coeficientes del DS N°315/2010), donde alimenta directamente el costo "Personal" de los Costos de Operación. Aquí puedes seguir editándola libremente para reflejar la dotación real (si se contrata más personal del mínimo exigido, esa es la cifra que debe quedar).</div>
-          <div id="tabla-dotacion-gestion"></div>
-          <button class="btn btn-sm btn-outline-primary" id="btn-agregar-dotacion">+ Agregar cargo</button>
+          <div class="sub-bloque">
+            <div class="sub-bloque-titulo">Tabla de dotación de personal</div>
+            ${htmlAyuda('¿De dónde sale esta tabla?', `<p>Se calcula en el Módulo 7 (Evaluación Económica) → Calculadora de Dotación Teórica (coeficientes del DS N°315/2010), donde alimenta directamente el costo "Personal" de los Costos de Operación. Aquí puedes seguir editándola libremente para reflejar la dotación real (si se contrata más personal del mínimo exigido, esa es la cifra que debe quedar).</p>`)}
+            <div id="tabla-dotacion-gestion"></div>
+            <button class="btn btn-sm btn-outline-primary" id="btn-agregar-dotacion">+ Agregar cargo</button>
+          </div>
         ` : ''}
-        ${eje === 'continuidad' ? `<hr><h6 class="mt-3">Cronograma de Acciones e Hitos</h6><div id="tabla-cronograma-gestion"></div><button class="btn btn-sm btn-outline-primary" id="btn-agregar-cronograma">+ Agregar hito</button>` : ''}
+        ${eje === 'continuidad' ? `
+          <div class="sub-bloque">
+            <div class="sub-bloque-titulo">Cronograma de acciones e hitos</div>
+            <div class="form-text mb-1">Un <strong>hito</strong> es un momento clave del proyecto, con su plazo: por ejemplo, el inicio de obras o el retorno de los niños y niñas al establecimiento. Con estos hitos, la IA redacta este eje y se arma la tabla del documento.</div>
+            ${htmlAyuda('Ver ejemplos de hitos típicos', `<ul class="mb-0">${hitosTipicos().map(h => `<li>${h[0]} <span class="text-muted">(${h[1]})</span></li>`).join('')}</ul><p class="mt-2 mb-0">Los plazos son referenciales: ajústalos a tu proyecto.</p>`)}
+            <div id="tabla-cronograma-gestion" class="mt-2"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-outline-primary" id="btn-agregar-cronograma">+ Agregar hito</button>
+              <button class="btn btn-sm btn-outline-secondary" id="btn-cargar-hitos-tipicos"><i class="bi bi-list-check"></i> Cargar hitos típicos</button>
+            </div>
+          </div>` : ''}
       </div>
-    `).join('')}
+    `; }).join('')}
 
-    <div class="card-seccion mb-3">
-      <h6>Gestión de Riesgos</h6>
+    <div class="card-seccion mb-4">
+      ${htmlEncabezadoSeccion(ejes.length + 1, 'Gestión de riesgos', 'Riesgos que podrían afectar la operación o la ejecución, su efecto y cómo se mitigan.')}
       <div id="tabla-riesgos-gestion"></div>
       <button class="btn btn-sm btn-outline-primary" id="btn-agregar-riesgo">+ Agregar riesgo</button>
     </div>
 
-    <button class="btn btn-outline-success" id="btn-generar-modelo-gestion"><i class="bi bi-file-earmark-word"></i> Generar Modelo de Gestión (.docx)</button>
+    <div class="card-seccion mb-2">
+      ${htmlEncabezadoSeccion('<i class="bi bi-download"></i>', 'Descargar el Modelo de Gestión', 'Documento con identificación, diagnóstico, los 7 ejes, tablas de dotación, operación, mantención y cronograma, gestión de riesgos y firma.')}
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" id="btn-generar-modelo-gestion"><i class="bi bi-file-earmark-word"></i> Descargar Modelo de Gestión (Word)</button>
+        <button class="btn btn-outline-secondary" id="btn-generar-modelo-gestion-pdf"><i class="bi bi-file-earmark-pdf"></i> Descargar Modelo de Gestión (PDF)</button>
+      </div>
+      <div class="form-text mt-2">El PDF se genera desde la ventana de impresión: elige "Guardar como PDF" como destino.</div>
+
+      <details class="ayuda-detalle mt-4">
+        <summary><i class="bi bi-gear"></i> Opciones avanzadas</summary>
+        <div class="ayuda-cuerpo">
+          <p><strong>Respaldo del proyecto completo (.json).</strong> Guarda todos los datos de los módulos 1 a 10 en un archivo. Sirve como copia de seguridad, para pasar el proyecto a otra cuenta o para usarlo como base de otro parecido. Para restaurarlo, usa "Importar respaldo" en Mis Proyectos.</p>
+          <button class="btn btn-sm btn-outline-secondary" id="btn-exportar-respaldo"><i class="bi bi-filetype-json"></i> Descargar respaldo del proyecto (.json)</button>
+        </div>
+      </details>
+    </div>
   `;
 
   Object.keys(EJES_MODELO_GESTION).forEach(eje => {
@@ -10115,7 +10257,10 @@ function renderSeccionModeloGestion() {
   document.getElementById('btn-agregar-dotacion').addEventListener('click', agregarFilaDotacionGestion);
   document.getElementById('btn-agregar-cronograma').addEventListener('click', agregarFilaCronogramaGestion);
   document.getElementById('btn-agregar-riesgo').addEventListener('click', agregarFilaRiesgoGestion);
-  document.getElementById('btn-generar-modelo-gestion').addEventListener('click', generarModeloGestion);
+  document.getElementById('btn-generar-modelo-gestion').addEventListener('click', () => { generarModeloGestion('word'); marcarModuloCompletado(10); });
+  document.getElementById('btn-generar-modelo-gestion-pdf').addEventListener('click', () => { generarModeloGestion('pdf'); marcarModuloCompletado(10); });
+  document.getElementById('btn-exportar-respaldo').addEventListener('click', exportarJSON);
+  document.getElementById('btn-cargar-hitos-tipicos').addEventListener('click', e => cargarHitosTipicos(e.currentTarget));
 
   renderTablaDotacionGestion();
   renderTablaCronogramaGestion();
@@ -10228,7 +10373,7 @@ function renderCalculadoraDotacionDTO181() {
         </tbody>
       </table>
       </div>
-      ${htmlAyuda('¿Qué significa esta dotación?', `<p>Dotación mínima calculada según los coeficientes técnicos del art. 10 del DS N°315/2010 (${norma.corto}). Es un piso normativo: si el establecimiento contrata más personal del exigido, ese es el costo real — puedes seleccionar el grado real de la Escala Única de Sueldos o ingresar el monto manualmente. Al aplicar, esta propuesta reemplaza el costo "Personal" de la tabla de arriba (suma dotación × costo por persona) y queda además detallada, editable, en la Tabla de Dotación del Modelo de Gestión (Módulo 9).</p>`)}
+      ${htmlAyuda('¿Qué significa esta dotación?', `<p>Dotación mínima calculada según los coeficientes técnicos del art. 10 del DS N°315/2010 (${norma.corto}). Es un piso normativo: si el establecimiento contrata más personal del exigido, ese es el costo real — puedes seleccionar el grado real de la Escala Única de Sueldos o ingresar el monto manualmente. Al aplicar, esta propuesta reemplaza el costo "Personal" de la tabla de arriba (suma dotación × costo por persona) y queda además detallada, editable, en la Tabla de Dotación del Modelo de Gestión (Módulo 10).</p>`)}
       <div class="mt-3">
         <button class="btn btn-sm btn-primary" id="btn-aplicar-dotacion-dto181">Aplicar dotación teórica a Personal (O&amp;M) y al Modelo de Gestión</button>
       </div>
@@ -10336,8 +10481,9 @@ function aplicarDotacionTeoricaDTO181(btn) {
   mostrarToast('Dotación teórica aplicada: costo "Personal" actualizado en Costos de Operación y detalle disponible en el Modelo de Gestión.', 'success');
 }
 
-async function generarModeloGestion() {
-  if (typeof docx === 'undefined') { mostrarToast('No se pudo cargar la librería de Word (docx.js)', 'danger'); return; }
+async function generarModeloGestion(formato = 'word') {
+  if (formato === 'word' && typeof docx === 'undefined') { mostrarToast('No se pudo cargar la librería de Word (docx.js)', 'danger'); return; }
+  const R = crearRenderDocumento(formato);
   const p = APP_STATE.proyecto;
   const mg = p.modelo_gestion;
   const ins = p.diagnostico.ins.resultado;
@@ -10351,7 +10497,7 @@ async function generarModeloGestion() {
   const oferta_total = Object.values(p.diagnostico.icov.niveles || {}).reduce((a, n) => a + (n.activo ? (n.O || 0) : 0), 0);
   const cuposProyectados = (p.programa_arq.cupos_sc || 0) + (p.programa_arq.cupos_nm || 0);
 
-  const tablaIdentificacion = docxTablaSimple(
+  const tablaIdentificacion = R.tabla(
     ['Campo', 'Descripción'],
     [
       ['Nombre de la iniciativa', p.nombre || ''],
@@ -10368,11 +10514,11 @@ async function generarModeloGestion() {
     ]
   );
 
-  const tablaDiagnostico = docxTablaSimple(
+  const tablaDiagnostico = R.tabla(
     ['Indicador', 'Valor', 'Interpretación'],
     [
       ['ICov', icovRes ? icovRes.ICov.toFixed(2) : 'N/D', ''],
-      ['ICal', icalRes ? icalRes.ICal.toFixed(2) : 'N/D', ''],
+      ['ICal', icalRes && icalRes.ICal != null ? icalRes.ICal.toFixed(2) : (esConstruccionNueva() ? 'No aplica' : 'N/D'), ''],
       ['INS', ins ? ins.INS.toFixed(3) : 'N/D', ins ? ins.interpretacion : ''],
       ['CAE de la alternativa seleccionada', ganadora ? fmt(ganadora.cae) : 'N/D', '']
     ]
@@ -10380,7 +10526,7 @@ async function generarModeloGestion() {
 
   const totalOpActual = om.personal.actual + om.material_didactico.actual + om.gastos_administrativos.actual;
   const totalOpProyecto = om.personal.proyecto + om.material_didactico.proyecto + om.gastos_administrativos.proyecto;
-  const tablaOperacion = docxTablaSimple(
+  const tablaOperacion = R.tabla(
     ['Ítem de gasto anual', 'Situación actual', 'Con proyecto (incremental)'],
     [
       ['Personal', fmt(om.personal.actual), `${fmt(om.personal.proyecto)} (${om.personal.proyecto - om.personal.actual >= 0 ? '+' : ''}${fmt(om.personal.proyecto - om.personal.actual)})`],
@@ -10392,7 +10538,7 @@ async function generarModeloGestion() {
 
   const mantActual = om.mant_prev_actual + om.mant_corr_actual;
   const mantProyecto = (ganadora?.mant_prev_proyecto || 0) + (ganadora?.mant_corr_proyecto || 0);
-  const tablaMantencion = docxTablaSimple(
+  const tablaMantencion = R.tabla(
     ['Ítem de mantención anual', 'Situación actual', 'Con proyecto (incremental)'],
     [
       ['Mantención preventiva', fmt(om.mant_prev_actual), `${fmt(ganadora?.mant_prev_proyecto)} (${(ganadora?.mant_prev_proyecto || 0) - om.mant_prev_actual >= 0 ? '+' : ''}${fmt((ganadora?.mant_prev_proyecto || 0) - om.mant_prev_actual)})`],
@@ -10401,7 +10547,7 @@ async function generarModeloGestion() {
     ]
   );
 
-  const tablaDotacion = mg.dotacion.length ? docxTablaSimple(
+  const tablaDotacion = mg.dotacion.length ? R.tabla(
     ['Cargo / grado', 'Dotación actual', 'Costo actual anual', 'Dotación proyectada', 'Incremento'],
     [
       ...mg.dotacion.map(f => { const inc = (f.dotacion_proyectada || 0) - (f.dotacion_actual || 0); return [f.cargo || '', f.dotacion_actual || 0, fmt(f.costo_actual_anual), f.dotacion_proyectada || 0, inc > 0 ? '+' + inc : (inc < 0 ? inc : '—')]; }),
@@ -10409,80 +10555,81 @@ async function generarModeloGestion() {
     ]
   ) : null;
 
-  const tablaCronograma = mg.cronograma.length ? docxTablaSimple(
+  const tablaCronograma = mg.cronograma.length ? R.tabla(
     ['Hito / etapa', 'Plazo'],
     mg.cronograma.map(f => [f.hito || '', f.plazo || ''])
   ) : null;
 
-  const tablaRiesgos = mg.riesgos.length ? docxTablaSimple(
+  const tablaRiesgos = mg.riesgos.length ? R.tabla(
     ['Riesgo', 'Efecto potencial', 'Medida de mitigación'],
     mg.riesgos.map(f => [f.riesgo || '', f.efecto || '', f.mitigacion || ''])
   ) : null;
 
-  const { Document, Paragraph } = docx;
-  const espacio = new Paragraph({ children: [] });
+  const espacio = R.espacio();
 
-  const doc = new Document({
-    sections: [{
-      children: [
-        docxTitulo('MODELO DE GESTIÓN'),
-        docxParrafo(p.nombre || '(nombre del proyecto)', { centrado: true, size: 20 }),
-        docxParrafo(`Código BIP ${p.bip || 'S/N'}`, { centrado: true, size: 18 }),
+  const children = [
+        R.titulo('MODELO DE GESTIÓN'),
+        R.parrafo(p.nombre || '(nombre del proyecto)', { centrado: true, size: 20 }),
+        R.parrafo(`Código BIP ${p.bip || 'S/N'}`, { centrado: true, size: 18 }),
         espacio,
 
-        docxParrafo('1. INTRODUCCIÓN', { bold: true }),
-        docxParrafo('El presente Modelo de Gestión tiene por objeto acreditar, ante el Sistema Nacional de Inversiones, que la alternativa de solución seleccionada cuenta con las acciones, actividades y recursos institucionales, humanos, materiales y financieros necesarios para asegurar su sustentabilidad y continuidad operativa una vez ejecutado el proyecto.'),
+        R.parrafo('1. INTRODUCCIÓN', { bold: true }),
+        R.parrafo('El presente Modelo de Gestión tiene por objeto acreditar, ante el Sistema Nacional de Inversiones, que la alternativa de solución seleccionada cuenta con las acciones, actividades y recursos institucionales, humanos, materiales y financieros necesarios para asegurar su sustentabilidad y continuidad operativa una vez ejecutado el proyecto.'),
 
-        docxParrafo('2. IDENTIFICACIÓN DEL PROYECTO', { bold: true }),
+        R.parrafo('2. IDENTIFICACIÓN DEL PROYECTO', { bold: true }),
         tablaIdentificacion,
         espacio,
 
-        docxParrafo('3. SÍNTESIS DEL DIAGNÓSTICO Y LA EVALUACIÓN', { bold: true }),
+        R.parrafo('3. SÍNTESIS DEL DIAGNÓSTICO Y LA EVALUACIÓN', { bold: true }),
         tablaDiagnostico,
         espacio,
 
-        docxParrafo(EJES_MODELO_GESTION.institucional.titulo.replace(/^\d+\.\s*/, '4. '), { bold: true }),
-        docxParrafo(mg.ejes.institucional || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.institucional.titulo.replace(/^\d+\.\s*/, '4. '), { bold: true }),
+        R.parrafo(mg.ejes.institucional || '(pendiente de redacción)'),
 
-        docxParrafo(EJES_MODELO_GESTION.rrhh.titulo.replace(/^\d+\.\s*/, '5. '), { bold: true }),
-        docxParrafo(mg.ejes.rrhh || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.rrhh.titulo.replace(/^\d+\.\s*/, '5. '), { bold: true }),
+        R.parrafo(mg.ejes.rrhh || '(pendiente de redacción)'),
         ...(tablaDotacion ? [tablaDotacion, espacio] : []),
 
-        docxParrafo(EJES_MODELO_GESTION.materiales.titulo.replace(/^\d+\.\s*/, '6. '), { bold: true }),
-        docxParrafo(mg.ejes.materiales || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.materiales.titulo.replace(/^\d+\.\s*/, '6. '), { bold: true }),
+        R.parrafo(mg.ejes.materiales || '(pendiente de redacción)'),
 
-        docxParrafo(EJES_MODELO_GESTION.financiero.titulo.replace(/^\d+\.\s*/, '7. '), { bold: true }),
-        docxParrafo(mg.ejes.financiero || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.financiero.titulo.replace(/^\d+\.\s*/, '7. '), { bold: true }),
+        R.parrafo(mg.ejes.financiero || '(pendiente de redacción)'),
         tablaOperacion,
         espacio,
 
-        docxParrafo(EJES_MODELO_GESTION.mantencion.titulo.replace(/^\d+\.\s*/, '8. '), { bold: true }),
-        docxParrafo(mg.ejes.mantencion || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.mantencion.titulo.replace(/^\d+\.\s*/, '8. '), { bold: true }),
+        R.parrafo(mg.ejes.mantencion || '(pendiente de redacción)'),
         tablaMantencion,
         espacio,
 
-        docxParrafo(EJES_MODELO_GESTION.continuidad.titulo.replace(/^\d+\.\s*/, '9. '), { bold: true }),
-        docxParrafo(mg.ejes.continuidad || '(pendiente de redacción)'),
-        ...(tablaCronograma ? [docxParrafo('Cronograma de Acciones e Hitos', { bold: true, size: 20 }), tablaCronograma, espacio] : []),
+        R.parrafo(EJES_MODELO_GESTION.continuidad.titulo.replace(/^\d+\.\s*/, '9. '), { bold: true }),
+        R.parrafo(mg.ejes.continuidad || '(pendiente de redacción)'),
+        ...(tablaCronograma ? [R.parrafo('Cronograma de Acciones e Hitos', { bold: true, size: 20 }), tablaCronograma, espacio] : []),
 
-        docxParrafo(EJES_MODELO_GESTION.calidad.titulo.replace(/^\d+\.\s*/, '10. '), { bold: true }),
-        docxParrafo(mg.ejes.calidad || '(pendiente de redacción)'),
+        R.parrafo(EJES_MODELO_GESTION.calidad.titulo.replace(/^\d+\.\s*/, '10. '), { bold: true }),
+        R.parrafo(mg.ejes.calidad || '(pendiente de redacción)'),
 
-        docxParrafo('11. GESTIÓN DE RIESGOS', { bold: true }),
-        ...(tablaRiesgos ? [tablaRiesgos] : [docxParrafo('Sin riesgos registrados.')]),
+        R.parrafo('11. GESTIÓN DE RIESGOS', { bold: true }),
+        ...(tablaRiesgos ? [tablaRiesgos] : [R.parrafo('Sin riesgos registrados.')]),
         espacio,
 
-        docxParrafo('12. CONCLUSIÓN', { bold: true }),
-        docxParrafo(`El presente Modelo de Gestión demuestra que el proyecto "${p.nombre || ''}" cuenta con la institucionalidad, dotación, recursos materiales, financiamiento de operación y mantención, plan de continuidad operacional y estándares de calidad necesarios para su adecuada implementación y sustentabilidad en el tiempo, conforme a la metodología del Sistema Nacional de Inversiones.`),
+        R.parrafo('12. CONCLUSIÓN', { bold: true }),
+        R.parrafo(`El presente Modelo de Gestión demuestra que el proyecto "${p.nombre || ''}" cuenta con la institucionalidad, dotación, recursos materiales, financiamiento de operación y mantención, plan de continuidad operacional y estándares de calidad necesarios para su adecuada implementación y sustentabilidad en el tiempo, conforme a la metodología del Sistema Nacional de Inversiones.`),
 
-        docxParrafo(`${p.comuna || 'Ciudad'}, ${formatearFechaLarga()}`),
-        ...docxFirma(cert.director_nombre, cert.director_cargo, p.institucion)
-      ]
-    }]
-  });
+        R.parrafo(`${p.comuna || 'Ciudad'}, ${formatearFechaLarga()}`),
+        ...R.firma(cert.director_nombre, cert.director_cargo, p.institucion)
+  ];
 
-  await descargarDocumentoWord(doc, `Modelo_Gestion_${(p.nombre || 'proyecto').replace(/[^a-z0-9]+/gi, '_')}.docx`);
+  if (R.esWord) {
+    const doc = new docx.Document({ sections: [{ children: children.flat() }] });
+    await descargarDocumentoWord(doc, `Modelo_Gestion_${(p.nombre || 'proyecto').replace(/[^a-z0-9]+/gi, '_')}.docx`);
+  } else {
+    imprimirDocumentoHTML(children.flat().join('\n'), 'Generando el Modelo de Gestión — usa "Guardar como PDF" en el diálogo de impresión.');
+  }
 }
+
 
 /* ================================================================
    13. MÓDULO 9 — RESUMEN Y EXPORTACIÓN
@@ -10523,39 +10670,108 @@ function renderModuloResumen() {
       </ul>
     </div>
 
-    <div class="d-flex gap-2 mt-4 btn-toolbar">
-      <button class="btn btn-primary" id="btn-exportar-json"><i class="bi bi-download"></i> Exportar JSON</button>
-      <button class="btn btn-outline-primary" id="btn-copiar-resumen"><i class="bi bi-clipboard"></i> Copiar resumen</button>
-      <button class="btn btn-outline-primary" id="btn-imprimir-ficha"><i class="bi bi-printer"></i> Imprimir</button>
-      <button class="btn btn-outline-success" id="btn-generar-epi-pdf"><i class="bi bi-file-earmark-pdf"></i> Generar EPI Completo (PDF)</button>
+    <div class="card-seccion mt-4">
+      ${htmlEncabezadoSeccion('<i class="bi bi-download"></i>', 'Descargar el Estudio Preinversional (EPI)',
+        'Incluye portada, las 8 secciones redactadas en el Módulo 8, los indicadores ICov/ICal/INS, la comparación de alternativas, los costos de operación y la ficha resumen.')}
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button class="btn btn-primary" id="btn-generar-epi-word"><i class="bi bi-file-earmark-word"></i> Descargar EPI completo (Word)</button>
+        <button class="btn btn-outline-secondary" id="btn-generar-epi-pdf"><i class="bi bi-file-earmark-pdf"></i> Generar EPI completo (PDF)</button>
+        <span class="vr mx-1 d-none d-md-inline"></span>
+        <button class="btn btn-link btn-sm" id="btn-copiar-resumen"><i class="bi bi-clipboard"></i> Copiar ficha resumen</button>
+        <button class="btn btn-link btn-sm" id="btn-imprimir-ficha"><i class="bi bi-printer"></i> Imprimir ficha</button>
+      </div>
+      <div class="form-text mt-2">El Word es editable. El PDF se genera desde la ventana de impresión: elige "Guardar como PDF" como destino.</div>
+      <div class="form-text">El Modelo de Gestión se descarga por separado en el Módulo 10.</div>
     </div>
 
-    <hr class="my-4">
-    <div id="seccion-modelo-gestion"></div>
-
-    <hr class="my-4">
-    <div id="seccion-documentos-epi"></div>
+    <div class="card-seccion mt-4">
+      <div id="seccion-documentos-epi"></div>
+    </div>
   `;
 
-  document.getElementById('btn-exportar-json').addEventListener('click', exportarJSON);
+  document.getElementById('btn-generar-epi-word').addEventListener('click', generarEPICompletoWord);
   document.getElementById('btn-copiar-resumen').addEventListener('click', copiarResumen);
   document.getElementById('btn-imprimir-ficha').addEventListener('click', imprimirFicha);
   document.getElementById('btn-generar-epi-pdf').addEventListener('click', generarEPICompletoPDF);
 
-  renderSeccionModeloGestion();
   renderSeccionDocumentosEPI();
 }
 
+/* ================================================================
+   MÓDULO 10 — MODELO DE GESTIÓN (paso final: incluye el respaldo completo)
+================================================================ */
+function renderModuloModeloGestion() {
+  const cont = document.getElementById('contenido-modulo-10');
+  if (!cont) return;
+  cont.innerHTML = `<div id="seccion-modelo-gestion"></div>`;
+  renderSeccionModeloGestion();
+}
+
+// Respaldo del proyecto completo. Se ofrece solo en el último paso, para que se descargue con todo completo.
 function exportarJSON() {
-  const data = JSON.stringify(APP_STATE.proyecto, null, 2);
-  const blob = new Blob([data], { type: 'application/json' });
+  const respaldo = {
+    tipo: 'respaldo-sistema-formulacion',
+    version: 1,
+    fecha: new Date().toISOString(),
+    proyecto: APP_STATE.proyecto,
+    ui: APP_STATE.ui
+  };
+  const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${(APP_STATE.proyecto.nombre || 'proyecto_epi').replace(/[^a-z0-9]+/gi, '_')}.json`;
+  a.download = `Respaldo_${(APP_STATE.proyecto.nombre || 'proyecto').replace(/[^a-z0-9]+/gi, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  mostrarToast('Proyecto exportado como JSON', 'success');
+  mostrarToast('Respaldo del proyecto completo descargado', 'success');
+}
+
+// Importa un respaldo (.json) desde "Mis Proyectos". Acepta el formato nuevo ({ proyecto, ui })
+// y el antiguo (solo el objeto proyecto, como lo descargaba el botón "Exportar JSON").
+async function importarRespaldoDesdeArchivo(archivo) {
+  if (!archivo) return;
+  let datos;
+  try {
+    datos = JSON.parse(await archivo.text());
+  } catch (e) {
+    mostrarToast('El archivo no es un respaldo válido (no se pudo leer como JSON).', 'danger');
+    return;
+  }
+  const proyecto = datos && datos.proyecto && typeof datos.proyecto === 'object' ? datos.proyecto : datos;
+  const ui = datos && datos.ui && typeof datos.ui === 'object' ? datos.ui : {};
+  const pareceProyecto = proyecto && typeof proyecto === 'object' && ('diagnostico' in proyecto || 'programa_arq' in proyecto || 'establecimiento' in proyecto);
+  if (!pareceProyecto) {
+    mostrarToast('El archivo no parece un respaldo de este sistema.', 'danger');
+    return;
+  }
+  reiniciarProyectoActivo();
+  APP_STATE.proyecto = fusionarProfundo(APP_STATE.proyecto, proyecto);
+  APP_STATE.ui = fusionarProfundo(APP_STATE.ui, ui);
+  const nombre = `${APP_STATE.proyecto.nombre || 'Proyecto'} (importado)`;
+  // El nombre queda marcado como importado (y editable) para distinguirlo del original
+  APP_STATE.proyecto.nombre = nombre;
+  APP_STATE.proyecto.nombre_editado_manual = true;
+
+  if (!localStorage.getItem(CLAVE_TOKEN)) {
+    // Sin cuenta: se abre en modo local (como el demo)
+    mostrarDashboard();
+    mostrarToast('Respaldo abierto en modo local. Inicia sesión para guardarlo en tu cuenta.', 'info');
+    return;
+  }
+  try {
+    const resp = await apiFetch('/proyectos', {
+      method: 'POST',
+      body: JSON.stringify({ nombre, data: { proyecto: APP_STATE.proyecto, ui: APP_STATE.ui } })
+    });
+    const json = await resp.json().catch(() => ({}));
+    if (!resp.ok) { mostrarToast(json.error || 'No se pudo importar el respaldo', 'danger'); return; }
+    APP_STATE.proyecto_id = json.id;
+    mostrarToast(`Respaldo importado como "${nombre}"`, 'success');
+    mostrarDashboard();
+  } catch (e) {
+    console.error(e);
+    mostrarToast('No se pudo conectar al servidor para importar el respaldo.', 'danger');
+  }
 }
 
 function copiarResumen() {
@@ -10675,6 +10891,135 @@ function construirVistaImpresionEPI() {
   `;
 }
 
+/* EPI completo en Word (.docx, editable). Mismo contenido que el PDF del EPI:
+   portada, 8 secciones del Módulo 8 (con indicadores e imágenes de apoyo), indicadores
+   ICov/ICal/INS, alternativas, costos de operación y mantención, y ficha resumen. */
+async function obtenerImagenesApoyoDocx(seccion) {
+  if (!APP_STATE.proyecto_id) return [];
+  const salida = [];
+  try {
+    const resp = await apiFetch(`/proyectos/${APP_STATE.proyecto_id}/documentos`);
+    const json = await resp.json();
+    const imagenes = (json.documentos || []).filter(d => d.categoria === `imagen_${seccion}`);
+    for (const img of imagenes) {
+      try {
+        const r = await apiFetch(`/proyectos/${APP_STATE.proyecto_id}/documentos/${img.id}`);
+        const blob = await r.blob();
+        const buffer = await blob.arrayBuffer();
+        const dims = await new Promise(resolve => {
+          const el = new Image();
+          el.onload = () => resolve({ w: el.naturalWidth, h: el.naturalHeight });
+          el.onerror = () => resolve({ w: 600, h: 400 });
+          el.src = URL.createObjectURL(blob);
+        });
+        const escala = Math.min(1, 450 / (dims.w || 450));
+        salida.push({ data: buffer, w: Math.round((dims.w || 450) * escala), h: Math.round((dims.h || 300) * escala), nombre: img.nombre_original });
+      } catch (e) { /* omite la imagen puntual */ }
+    }
+  } catch (e) { /* sin backend: sin imágenes */ }
+  return salida;
+}
+
+async function generarEPICompletoWord() {
+  if (typeof docx === 'undefined') { mostrarToast('No se pudo cargar la librería de Word (docx.js)', 'danger'); return; }
+  const { Document, Paragraph, TextRun, HeadingLevel, AlignmentType, ImageRun, PageBreak } = docx;
+  const p = APP_STATE.proyecto;
+  const ins = p.diagnostico.ins.resultado;
+  const ganadora = (p.alternativas || []).find(a => a.nombre === p.evaluacion.alternativa_ganadora);
+  const totalCupos = (p.programa_arq.cupos_sc || 0) + (p.programa_arq.cupos_nm || 0);
+  const om = p.costos_om;
+  const fmt = (n) => { const v = Math.round(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-CL'); };
+  mostrarToast('Generando el EPI en Word…', 'info');
+
+  const titulo = (texto, salto = true) => new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: salto, spacing: { after: 240 }, children: [new TextRun({ text: texto, bold: true, size: 30, color: '003366' })] });
+  const subtitulo = (texto) => new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 240, after: 160 }, children: [new TextRun({ text: texto, bold: true, size: 24, color: '003366' })] });
+  const parrafos = (texto) => {
+    const t = (texto || '').trim();
+    if (!t) return [docxParrafo('(Sección pendiente de redactar en el Módulo 8.)')];
+    return t.split(/\n+/).map(par => par.trim()).filter(Boolean).map(par => docxParrafo(par));
+  };
+  const espacio = () => new Paragraph({ children: [] });
+
+  const seccionRedaccion = async (clave) => {
+    const out = [titulo(SECCIONES_REDACCION[clave].titulo)];
+    const filas = ((p.apoyo_redaccion[clave] && p.apoyo_redaccion[clave].indicadores) || []).filter(f => f.etiqueta);
+    if (filas.length) {
+      out.push(docxTablaSimple(['Indicador', 'Valor', 'Fuente'], filas.map(f => [f.etiqueta, f.valor || '', f.fuente || ''])), espacio());
+    }
+    if (SECCIONES_CON_APOYO_VISUAL.has(clave)) {
+      for (const img of await obtenerImagenesApoyoDocx(clave)) {
+        out.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: img.data, transformation: { width: img.w, height: img.h } })] }));
+        out.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: img.nombre || '', italics: true, size: 18 })] }));
+      }
+    }
+    out.push(...parrafos(p.redaccion[clave]));
+    return out;
+  };
+
+  const sinConstruccion = ins && ins.ICal == null;
+  const tablaIndicadores = docxTablaSimple(['Indicador', 'Valor'], [
+    ['ICov (cobertura)', ins ? ins.ICov.toFixed(2) : 'N/D'],
+    ['ICal (calidad)', ins && ins.ICal != null ? ins.ICal.toFixed(2) : 'No aplica'],
+    [sinConstruccion ? 'Indicador (ICov)' : 'INS (nivel de servicio)', ins ? ins.INS.toFixed(3) : 'N/D'],
+    ['Déficit', ins ? `${ins.deficit.toFixed(3)} (${ins.interpretacion})` : 'N/D']
+  ]);
+  const tablaAlternativas = (p.alternativas || []).length
+    ? docxTablaSimple(['Alternativa', 'Inversión', 'VAC', 'CAE'], p.alternativas.map(a => [
+        `${a.nombre}${a === ganadora ? ' (recomendada)' : ''}`,
+        a.inversion != null ? fmt(a.inversion) : '-', a.vac != null ? fmt(a.vac) : '-', a.cae != null ? fmt(a.cae) : '-']))
+    : docxParrafo('Sin alternativas evaluadas.');
+  const tablaCostos = docxTablaSimple(['Ítem anual', 'Situación actual', 'Situación con proyecto', 'Incremental'], [
+    ['Personal', fmt(om.personal.actual), fmt(om.personal.proyecto), fmt(om.personal.proyecto - om.personal.actual)],
+    ['Material didáctico', fmt(om.material_didactico.actual), fmt(om.material_didactico.proyecto), fmt(om.material_didactico.proyecto - om.material_didactico.actual)],
+    ['Gastos administrativos', fmt(om.gastos_administrativos.actual), fmt(om.gastos_administrativos.proyecto), fmt(om.gastos_administrativos.proyecto - om.gastos_administrativos.actual)],
+    ['Mantención preventiva', fmt(om.mant_prev_actual), ganadora ? fmt(ganadora.mant_prev_proyecto) : '-', ganadora ? fmt((ganadora.mant_prev_proyecto || 0) - om.mant_prev_actual) : '-'],
+    ['Mantención correctiva', fmt(om.mant_corr_actual), ganadora ? fmt(ganadora.mant_corr_proyecto) : '-', ganadora ? fmt((ganadora.mant_corr_proyecto || 0) - om.mant_corr_actual) : '-']
+  ]);
+
+  const portada = [
+    new Paragraph({ spacing: { before: 2400 }, children: [] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 300 }, children: [new TextRun({ text: 'ESTUDIO PREINVERSIONAL (EPI)', bold: true, size: 40, color: '003366' })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 800 }, children: [new TextRun({ text: p.nombre || 'Sin nombre de proyecto', bold: true, size: 30 })] }),
+    docxParrafo(`Código BIP: ${p.bip || 'S/N'}`, { centrado: true }),
+    docxParrafo(`Institución: ${p.institucion || '-'}${p.slep ? ' — ' + p.slep : ''}`, { centrado: true }),
+    docxParrafo(`Región: ${p.region || '-'} · Provincia: ${p.provincia || '-'} · Comuna: ${p.comuna || '-'}`, { centrado: true }),
+    docxParrafo(`Tipo de proceso: ${p.tipo_proceso || '-'}`, { centrado: true }),
+    docxParrafo(formatearFechaLarga(), { centrado: true })
+  ];
+
+  const children = [
+    ...portada,
+    ...(await seccionRedaccion('introduccion')),
+    ...(await seccionRedaccion('area_estudio')),
+    ...(await seccionRedaccion('establecimiento_foco')),
+    ...(await seccionRedaccion('area_influencia')),
+    ...(await seccionRedaccion('diagnostico')),
+    subtitulo(`Resumen de indicadores${sinConstruccion ? ' de cobertura' : ' (INS)'}`), tablaIndicadores, espacio(),
+    ...(await seccionRedaccion('alternativas')),
+    subtitulo('Tabla comparativa de alternativas'), tablaAlternativas, espacio(),
+    ...(await seccionRedaccion('evaluacion_economica')),
+    subtitulo('Costos de operación y mantención'), tablaCostos, espacio(),
+    ...(await seccionRedaccion('conclusion')),
+    titulo('Ficha resumen'),
+    docxTablaSimple(['Campo', 'Valor'], [
+      ['Proyecto', p.nombre || '-'],
+      ['BIP / Institución', `${p.bip || '-'} / ${p.institucion || '-'}`],
+      ['Proceso / Comuna', `${p.tipo_proceso || '-'} / ${p.comuna || '-'}`],
+      ['Solución recomendada', ganadora ? `${ganadora.nombre}${ganadora.descripcion ? ' — ' + ganadora.descripcion : ''}` : 'Aún no calculada'],
+      ['Cupos / superficie', `${totalCupos} cupos / ${p.programa_arq.superficie_total ? p.programa_arq.superficie_total.toFixed(0) + ' m²' : '-'}`],
+      ['Inversión / VAC / CAE', ganadora ? `${fmt(ganadora.inversion)} / ${fmt(ganadora.vac)} / ${fmt(ganadora.cae)}` : '-']
+    ])
+  ];
+
+  const doc = new Document({
+    creator: 'Sistema de Formulación',
+    title: p.nombre || 'Estudio Preinversional',
+    sections: [{ properties: { page: { margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } }, children }]
+  });
+  await descargarDocumentoWord(doc, `EPI_${(p.nombre || 'proyecto').replace(/[^a-z0-9]+/gi, '_')}.docx`);
+  marcarModuloCompletado(9);
+}
+
 async function insertarImagenesEnVistaImpresion() {
   if (!APP_STATE.proyecto_id) return; // sin cuenta/proyecto guardado, no hay imágenes que traer
   for (const seccion of SECCIONES_CON_APOYO_VISUAL) {
@@ -10773,6 +11118,12 @@ function inicializarListenersGlobales() {
   document.getElementById('btn-alternar-modo-registro').addEventListener('click', alternarModoRegistro);
   document.getElementById('btn-cargar-demo').addEventListener('click', cargarEjemploDemo);
   document.getElementById('btn-cargar-demo-proyectos').addEventListener('click', cargarEjemploDemo);
+  document.getElementById('btn-importar-respaldo').addEventListener('click', () => document.getElementById('input-importar-respaldo').click());
+  document.getElementById('input-importar-respaldo').addEventListener('change', e => {
+    const archivo = e.target.files && e.target.files[0];
+    e.target.value = '';
+    importarRespaldoDesdeArchivo(archivo);
+  });
   document.getElementById('btn-crear-proyecto').addEventListener('click', crearNuevoProyecto);
   document.getElementById('btn-cerrar-sesion-proyectos').addEventListener('click', cerrarSesion);
   document.getElementById('btn-mis-proyectos').addEventListener('click', () => { guardarEstado(); mostrarMisProyectos(); });

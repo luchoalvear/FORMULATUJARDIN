@@ -653,7 +653,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 completados = 0
             proyectos.append({
                 'id': f['id'], 'nombre': f['nombre'], 'bip': f['bip'],
-                'avance_pct': round(completados / 9 * 100),
+                'avance_pct': min(100, round(completados / 10 * 100)),  # 10 módulos (el 10 es el Modelo de Gestión)
                 'fecha_creacion': f['fecha_creacion'], 'fecha_modificacion': f['fecha_modificacion']
             })
         self._enviar_json(200, {'proyectos': proyectos})
